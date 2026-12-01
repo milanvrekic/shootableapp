@@ -69,7 +69,7 @@ footer a{color:#fff}
   <h2>The spot</h2>
   <p><span id="coords"></span><span class="cite" id="asof"></span></p>
   <div class="row"><label for="firearm"><b>Firearm</b></label><select id="firearm">
-    <option value="rifle">Rifle</option><option value="shotgun-shot">Shotgun (shot)</option><option value="shotgun-slug">Shotgun (slug)</option>
+    <option value="rifle">Rifle</option><option value="shotgun-shot">Shotgun (shot)</option><option value="shotgun-slug">Shotgun (slug)</option><option value="muzzleloader">Muzzleloader</option>
     <option value="handgun-restricted">Handgun (restricted)</option><option value="airgun-high">Air gun (over 500 fps and 5.7 J)</option>
     <option value="airgun-low">Air gun (lower power)</option><option value="bow">Bow (longbow, recurve, compound)</option><option value="crossbow">Crossbow</option></select>
     <a class="btn" id="geo" href="#">Open in a maps app or Shootable</a></div>
@@ -85,22 +85,26 @@ footer a{color:#fff}
 <span><a href="../">Shootable</a> · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms</a> · <a href="https://10tenstudio.com" target="_blank" rel="noopener">10ten Studio</a> · hello@10tenStudio.com</span>
 <span>Shootable is made by 10ten Studio Inc. It is not a government app and is not affiliated with the Government of British Columbia. It's a guide built from public regulations, bylaws and open data, not a lawyer's opinion. The official regulations and bylaws govern.</span>
 </div></footer>
+<script src="provinces.js"></script>
 <script src="engine.js"></script>
 <script>
 (function () {
   'use strict';
-  // Data layout: docs/r2-setup.md. <DATA>bc/latest.json points at the current version folder; fire orders are live.
+  // Data layout: docs/r2-setup.md. <DATA><province>/latest.json points at the current version folder; fire orders are
+  // live. Which provinces: the live ones in the registry (provinces.js) whose box holds the spot.
   var DATA = window.SHOOTABLE_DATA || 'https://data.getshootable.app/v1/';
-  var FIREARMS = { 'rifle': { kind: 'rifle' }, 'shotgun-shot': { kind: 'shotgun', projectile: 'shot' }, 'shotgun-slug': { kind: 'shotgun', projectile: 'single' },
+  var FIREARMS = { 'rifle': { kind: 'rifle' }, 'shotgun-shot': { kind: 'shotgun', projectile: 'shot' }, 'shotgun-slug': { kind: 'shotgun', projectile: 'single' }, 'muzzleloader': { kind: 'muzzleloader' },
     'handgun-restricted': { kind: 'handgun', class: 'restricted' }, 'airgun-high': { kind: 'airgun', power: 'high' }, 'airgun-low': { kind: 'airgun', power: 'low' }, 'bow': { kind: 'bow' }, 'crossbow': { kind: 'crossbow' } };
   var $ = function (id) { return document.getElementById(id); };
   function parse(frag) { // "lat,lon,firearm": the same shape field.js shareFragment writes
     var m = /^#?(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)(?:,([a-z-]{2,24}))?$/.exec(String(frag || '').trim());
     if (!m) return null; var lat = +m[1], lon = +m[2];
-    return lat >= 41 && lat <= 70 && lon >= -141 && lon <= -100 ? { lat: lat, lon: lon, firearm: FIREARMS[m[3]] ? m[3] : 'rifle' } : null;
+    return lat >= 41 && lat <= 84 && lon >= -141.5 && lon <= -52 ? { lat: lat, lon: lon, firearm: FIREARMS[m[3]] ? m[3] : 'rifle' } : null;
   }
   function verdict(cls, word, why) { $('verdict').className = 'verdict v-' + cls; $('word').textContent = word; $('why').textContent = why; }
-  function getJSON(url) { return fetch(url, { cache: 'no-cache', referrerPolicy: 'no-referrer' }).then(function (r) { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); }); }
+  // fresh: files that change in place (latest.json, the fire feed) are always asked for again; a pack's versioned folder
+  // never changes, so the browser may keep it (a second shared link opens without the 4 MB download)
+  function getJSON(url, fresh) { return fetch(url, { cache: fresh ? 'no-cache' : 'default', referrerPolicy: 'no-referrer' }).then(function (r) { if (!r.ok) throw new Error(url + ' ' + r.status); return r.json(); }); }
   var D = null, spot = parse(location.hash);
   function answer() {
     var sel = $('firearm'), a = Shootable.evaluate(D, { lon: spot.lon, lat: spot.lat, firearm: FIREARMS[sel.value], when: new Date() });
@@ -123,11 +127,25 @@ footer a{color:#fff}
   $('coords').textContent = spot.lat.toFixed(5) + ', ' + spot.lon.toFixed(5);
   $('geo').href = 'geo:' + spot.lat.toFixed(5) + ',' + spot.lon.toFixed(5) + '?q=' + spot.lat.toFixed(5) + ',' + spot.lon.toFixed(5);
   $('spot').hidden = false;
-  getJSON(DATA + 'bc/latest.json').then(function (latest) {
-    var base = DATA + 'bc/' + latest.base + 'data/';
-    return Promise.all([getJSON(base + 'provinces.json'), getJSON(base + 'BC/pack.json'), getJSON(DATA + 'bc/live/fire.json').catch(function () { return null; })]);
-  }).then(function (r) {
-    D = Shootable.prepare({ provinces: r[0], BC: r[1], live: r[2] ? { BC: [r[2]] } : {} }); // no fire feed: the engine answers Not confirmed and says why
+  var PROV = window.ShootableProvinces, want = PROV.touching([spot.lon, spot.lat, spot.lon, spot.lat], 'live');
+  if (!want.length) { verdict('unconfirmed', 'Not confirmed', PROV.coverageLine()); return; }
+  // one province's published pack, its outline and its fire feed; null when it didn't load (the others still answer)
+  function province(id) {
+    var slug = PROV.slug(id);
+    return getJSON(DATA + slug + '/latest.json', true).then(function (latest) {
+      var base = DATA + slug + '/' + latest.base + 'data/';
+      return Promise.all([getJSON(base + 'provinces.json'), getJSON(base + id + '/pack.json'), getJSON(DATA + slug + '/live/fire.json', true).catch(function () { return null; })]);
+    }).then(function (r) { return { id: id, provinces: r[0], pack: r[1], fire: r[2] }; }, function (e) { console.warn(id, e); return null; });
+  }
+  Promise.all(want.map(province)).then(function (got) {
+    got = got.filter(Boolean);
+    if (!got.length) throw new Error('no province loaded');
+    var packs = { provinces: { features: [] }, live: {} };
+    got.forEach(function (g) {
+      (g.provinces.features || []).forEach(function (f) { if (f.id === g.id) packs.provinces.features.push(f); }); // each province's own outline
+      packs[g.id] = g.pack; if (g.fire) packs.live[g.id] = [g.fire]; // no fire feed: the engine answers Not confirmed and says why
+    });
+    D = Shootable.prepare(packs);
     answer(); $('firearm').onchange = answer;
   }).catch(function (e) {
     console.warn(e);

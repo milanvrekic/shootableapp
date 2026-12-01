@@ -1,4 +1,4 @@
-/* Shootable — "is this spot legal for this firearm, today?" verdict engine (BC + Alberta).
+/* Shootable — "is this spot legal for this firearm, today?" verdict engine, one pack per province.
  * Pure functions; runs in the WebView and in Node (tests). Same shape as Huntable's engine.js.
  *
  * Trust rules built in (from the project context, section 3):
@@ -9,42 +9,74 @@
  *     prohibited when the centre isn't turns the answer into NOT CONFIRMED.
  *  4. Missing, unloaded, stale or unresearched data is reported, never assumed clear.
  *  5. Conditions maps can't settle (dwelling setbacks, lot size without parcels) are NOT CONFIRMED.
- *  6. Each province is its own pack with its own projection; an Alberta failure never touches BC answers.
+ *  6. Each province is its own pack with its own projection (provinces.js); one province failing never touches another's answers.
  *
  * Data shapes are documented in docs/rule-schema.md and app/schema/*.schema.json.
  */
 (function (root) {
   'use strict';
 
-  const ENGINE_VERSION = 'sh-0.4 (2026-11-20)';
+  const ENGINE_VERSION = 'sh-0.5 (2026-11-28)';
   const STATE = { prohibited: 'Prohibited', clear: 'No prohibition found', unconfirmed: 'Not confirmed' };
   const RING_POINTS = 8;
   const DEFAULT_MAX_AGE_DAYS = 30; // a pack older than this answers NOT CONFIRMED until it is updated
 
-  // ---------- projections ----------
-  // BC: EPSG:3005 NAD83 / BC Albers (same constants as Huntable). AB: EPSG:3400 NAD83 / Alberta 10-TM (Forest).
+  // ---------- provinces and projections ----------
+  // The province registry (provinces.js, generated from data/provinces/registry.json) names every province, its
+  // projection and its authorities. A pack says which projection its coordinates are in; the numbers come from the
+  // registry, so a new province needs no engine change. All on GRS80 (NAD83).
+  const PROVS = root.ShootableProvinces || (typeof require === 'function' ? require('./provinces.js') : null);
+  if (!PROVS) throw new Error('provinces.js must load before engine.js');
   const A = 6378137, F = 1 / 298.257222101, E2 = 2 * F - F * F, E = Math.sqrt(E2), D2R = Math.PI / 180;
-  const albers = (() => {
-    const LAT0 = 45 * D2R, LAT1 = 50 * D2R, LAT2 = 58.5 * D2R, LON0 = -126 * D2R, FE = 1000000;
+  // Albers equal-area conic (BC Albers, Yukon Albers): Snyder (1987) 14-1..14-15. Same arithmetic as Huntable's.
+  function albersConic(d) {
+    const LAT0 = d.lat0 * D2R, LAT1 = d.lat1 * D2R, LAT2 = d.lat2 * D2R, LON0 = d.lon0 * D2R, FE = d.fe, FN = d.fn;
     const q = (p) => { const s = Math.sin(p); return (1 - E2) * (s / (1 - E2 * s * s) - (1 / (2 * E)) * Math.log((1 - E * s) / (1 + E * s))); };
     const m = (p) => Math.cos(p) / Math.sqrt(1 - E2 * Math.sin(p) ** 2);
     const m1 = m(LAT1), m2 = m(LAT2), q0 = q(LAT0), q1 = q(LAT1), q2 = q(LAT2);
     const N = (m1 * m1 - m2 * m2) / (q2 - q1), C = m1 * m1 + N * q1, RHO0 = A * Math.sqrt(C - N * q0) / N;
-    return (lon, lat) => { const rho = A * Math.sqrt(C - N * q(lat * D2R)) / N, th = N * (lon * D2R - LON0); return [FE + rho * Math.sin(th), RHO0 - rho * Math.cos(th)]; };
-  })();
-  function transverseMercator(lon0, k0, fe, fn) { // Snyder (1987) 8-9..8-10; sub-millimetre over a 6° band
-    const ep2 = E2 / (1 - E2), e4 = E2 * E2, e6 = e4 * E2;
-    const M = (p) => A * ((1 - E2 / 4 - 3 * e4 / 64 - 5 * e6 / 256) * p - (3 * E2 / 8 + 3 * e4 / 32 + 45 * e6 / 1024) * Math.sin(2 * p)
-      + (15 * e4 / 256 + 45 * e6 / 1024) * Math.sin(4 * p) - (35 * e6 / 3072) * Math.sin(6 * p));
-    return (lon, lat) => {
-      const p = lat * D2R, s = Math.sin(p), c = Math.cos(p), t = Math.tan(p);
-      const n = A / Math.sqrt(1 - E2 * s * s), T = t * t, Cc = ep2 * c * c, a = (lon - lon0) * D2R * c;
-      const x = k0 * n * (a + (1 - T + Cc) * a ** 3 / 6 + (5 - 18 * T + T * T + 72 * Cc - 58 * ep2) * a ** 5 / 120);
-      const y = k0 * (M(p) + n * t * (a * a / 2 + (5 - T + 9 * Cc + 4 * Cc * Cc) * a ** 4 / 24 + (61 - 58 * T + T * T + 600 * Cc - 330 * ep2) * a ** 6 / 720));
-      return [fe + x, fn + y];
-    };
+    return (lon, lat) => { const rho = A * Math.sqrt(C - N * q(lat * D2R)) / N, th = N * (lon * D2R - LON0); return [FE + rho * Math.sin(th), (RHO0 - rho * Math.cos(th)) + FN]; };
   }
-  const PROJ = { 'EPSG:3005': albers, 'EPSG:3400': transverseMercator(-115, 0.9992, 500000, 0) };
+  // Lambert conformal conic, two standard parallels (Ontario MNR Lambert, Quebec Lambert, NWT Lambert): Snyder 15-1..15-10.
+  function lambertConic(d) {
+    const LON0 = d.lon0 * D2R;
+    const m = (p) => Math.cos(p) / Math.sqrt(1 - E2 * Math.sin(p) ** 2);
+    const t = (p) => { const s = Math.sin(p); return Math.tan(Math.PI / 4 - p / 2) / Math.pow((1 - E * s) / (1 + E * s), E / 2); };
+    const p1 = d.lat1 * D2R, p2 = d.lat2 * D2R;
+    const n = p1 === p2 ? Math.sin(p1) : Math.log(m(p1) / m(p2)) / Math.log(t(p1) / t(p2));
+    const Fc = m(p1) / (n * Math.pow(t(p1), n)), RHO0 = A * Fc * Math.pow(t(d.lat0 * D2R), n);
+    return (lon, lat) => { const rho = A * Fc * Math.pow(t(lat * D2R), n), th = n * (lon * D2R - LON0); return [d.fe + rho * Math.sin(th), d.fn + RHO0 - rho * Math.cos(th)]; };
+  }
+  // Transverse Mercator (Alberta 10-TM, UTM zones): the Krüger series in the third flattening to n^6 (Karney 2011),
+  // good to well under a millimetre 15° and more from the central meridian, so one zone can carry a wide province.
+  function transverseMercator(d) {
+    const n = F / (2 - F), n2 = n * n, n3 = n2 * n, n4 = n3 * n, n5 = n4 * n, n6 = n5 * n;
+    const Ar = A / (1 + n) * (1 + n2 / 4 + n4 / 64 + n6 / 256);
+    const al = [n / 2 - 2 * n2 / 3 + 5 * n3 / 16 + 41 * n4 / 180 - 127 * n5 / 288 + 7891 * n6 / 37800,
+      13 * n2 / 48 - 3 * n3 / 5 + 557 * n4 / 1440 + 281 * n5 / 630 - 1983433 * n6 / 1935360,
+      61 * n3 / 240 - 103 * n4 / 140 + 15061 * n5 / 26880 + 167603 * n6 / 181440,
+      49561 * n4 / 161280 - 179 * n5 / 168 + 6601661 * n6 / 7257600,
+      34729 * n5 / 80640 - 3418889 * n6 / 1995840,
+      212378941 * n6 / 319334400];
+    const fwd = (dl, p) => {
+      const tau = Math.tan(p), sg = Math.sinh(E * Math.atanh(E * tau / Math.sqrt(1 + tau * tau)));
+      const tp = tau * Math.sqrt(1 + sg * sg) - sg * Math.sqrt(1 + tau * tau);
+      const xi0 = Math.atan2(tp, Math.cos(dl)), eta0 = Math.asinh(Math.sin(dl) / Math.sqrt(tp * tp + Math.cos(dl) ** 2));
+      let xi = xi0, eta = eta0;
+      for (let j = 1; j <= 6; j++) { xi += al[j - 1] * Math.sin(2 * j * xi0) * Math.cosh(2 * j * eta0); eta += al[j - 1] * Math.cos(2 * j * xi0) * Math.sinh(2 * j * eta0); }
+      return [d.k0 * Ar * eta, d.k0 * Ar * xi];
+    };
+    const y0 = fwd(0, d.lat0 * D2R)[1], LON0 = d.lon0 * D2R;
+    return (lon, lat) => { const [x, y] = fwd(lon * D2R - LON0, lat * D2R); return [d.fe + x, d.fn + y - y0]; };
+  }
+  const MAKE = { aea: albersConic, lcc: lambertConic, tmerc: transverseMercator };
+  const PROJ = {}; // code → (lon, lat) → [x, y], made the first time a pack or the page asks for it
+  function projFor(code) {
+    if (PROJ[code]) return PROJ[code];
+    const d = PROVS.projections[code];
+    if (!d || !MAKE[d.type]) return null;
+    return (PROJ[code] = MAKE[d.type](d));
+  }
 
   // ---------- geometry (projected metres; rings and paths are delta-encoded flat arrays, as in Huntable) ----------
   function decodeRing(flat) {
@@ -156,12 +188,17 @@
     return out;
   }
   // The same list, remembered on the rule's `where` (a rule names the same features every time; skips the key join).
+  // Also the box around all of them (bb), so a rule whose features are nowhere near a point is passed over at once: most
+  // rules name one town's or one area's features, and a spot is near very few of them.
   const WHERE_IDS = new WeakMap();
-  function byWhere(features, where) {
+  function whereList(features, where) {
     const c = WHERE_IDS.get(where);
-    if (c && c.features === features) return c.out;
-    const out = byIds(features, where.features); WHERE_IDS.set(where, { features, out }); return out;
+    if (c && c.features === features) return c;
+    const out = byIds(features, where.features), bb = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const i of out) { const b = features[i].bb; if (b[0] < bb[0]) bb[0] = b[0]; if (b[1] < bb[1]) bb[1] = b[1]; if (b[2] > bb[2]) bb[2] = b[2]; if (b[3] > bb[3]) bb[3] = b[3]; }
+    const e = { features, out, bb }; WHERE_IDS.set(where, e); return e;
   }
+  const byWhere = (features, where) => whereList(features, where).out;
   // Iterate features near a box without allocating when the index isn't worth it.
   function* nearby(features, x0, y0, x1, y1) {
     const c = candidates(features, x0, y0, x1, y1);
@@ -177,9 +214,24 @@
   function prepare(packs) {
     const provinces = (packs.provinces ? packs.provinces.features : []).map(f => ({ id: f.id, rings: f.rings, bb: bboxOf(f.rings) }));
     const P = {}, live = packs.live || {};
-    for (const id of ['BC', 'AB']) if (packs[id]) P[id] = preparePack(packs[id], live[id]);
+    // every key that is a province in the registry and holds a pack: BC today, any province tomorrow
+    for (const id of PROVS.ids()) if (packs[id]) P[id] = checkedPack(id, packs[id], live[id]);
     return { provinces, packs: P };
   }
+  function checkedPack(id, pack, feeds) { // a pack only ever answers for its own province, in that province's projection
+    if (pack.province !== id) throw new Error(`Pack for ${pack.province} offered as ${id}`);
+    return preparePack(pack, feeds);
+  }
+  // Add (or replace) one province's pack after start-up: the page loads a province when the map or a spot gets there,
+  // so a phone never parses provinces nobody is looking at. The other provinces' packs are not touched.
+  // outline: { id, rings } from a newer provinces.json published with the pack; it replaces that province's outline only.
+  function addPack(D, id, pack, feeds, outline) {
+    if (!PROVS.get(id) || !pack) return false;
+    const pk = checkedPack(id, pack, feeds); // throws on a bad pack before anything changes
+    if (outline && outline.id === id && Array.isArray(outline.rings)) D.provinces = D.provinces.filter(p => p.id !== id).concat([{ id, rings: outline.rings, bb: bboxOf(outline.rings) }]);
+    D.packs[id] = pk; return true;
+  }
+  function removePack(D, id) { return delete D.packs[id]; }
   function prepareLayer(L) {
     if (L.xyz) { // spot elevations: flat [x, y, z, ...] in metres, indexed on a 10 km grid
       const grid = new Map(), C = 10000;
@@ -201,7 +253,7 @@
     return Object.assign({}, L, { features, staleRings: stale });
   }
   function preparePack(pack, feeds) {
-    const proj = PROJ[pack.projection];
+    const proj = projFor(pack.projection);
     if (!proj) throw new Error(`Unknown projection ${pack.projection}`);
     const baseLayers = new Map();
     for (const L of pack.layers) baseLayers.set(L.id, prepareLayer(L));
@@ -240,7 +292,14 @@
   function addRegion(D, region) {
     const pk = region && D.packs[region.province];
     if (!pk || region.projection !== pk.projection || !region.region || !Array.isArray(region.bbox)) return false;
-    pk.regions.set(region.region, { raw: region, bbox: region.bbox, layers: region.layers.map(prepareLayer) });
+    // only what's read later is kept of the file itself (the prepared layers hold the geometry)
+    const raw = { province: region.province, region: region.region, version: region.version, built: region.built };
+    pk.regions.set(region.region, { raw, bbox: region.bbox, layers: region.layers.map(prepareLayer) });
+    applyLive(pk); return true;
+  }
+  // Drop a downrange tile (the page keeps a few recent ones; the phone's store still has it, so it can come back).
+  function removeRegion(D, prov, region) {
+    const pk = D.packs[prov]; if (!pk || !pk.regions.delete(region)) return false;
     applyLive(pk); return true;
   }
   // Swap in a newer live feed (the page fetches fire orders every few hours) without re-preparing the whole pack.
@@ -252,6 +311,27 @@
   function provinceAt(D, lon, lat) {
     for (const p of D.provinces) if (inBox(p.bb, lon, lat, 0) && inRings(p.rings, lon, lat)) return p.id;
     return null;
+  }
+  // Where Shootable answers, for the map: the world with a hole for each province it covers (live in the registry, or
+  // with a pack on this phone), as one GeoJSON polygon in lon/lat. Holes wind the other way from the outer ring, as map
+  // renderers expect. An outage keeps its hole: the province is covered, its answers say the rules aren't loaded.
+  function coverageMask(D) {
+    const covered = new Set(PROVS.ids('live').concat(Object.keys(D.packs)));
+    const area = (r) => { let a = 0; for (let i = 0, n = r.length; i < n; i++) { const p = r[i], q = r[(i + 1) % n]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
+    const outer = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]]; // counter-clockwise
+    const holes = [], ids = [];
+    for (const p of D.provinces) {
+      if (!covered.has(p.id)) continue; ids.push(p.id);
+      for (const r of p.rings) if (r.length >= 3) holes.push(area(r) > 0 ? r.slice().reverse() : r.slice());
+    }
+    return { ids: [...new Set(ids)], coordinates: [outer, ...holes] };
+  }
+  // Every province whose outline holds the point. Outlines are drawn a little generously (BC's reaches 500 m past its
+  // boundary), so along a provincial border a spot can sit in two: evaluate() then asks both and keeps the stricter answer.
+  function provincesAt(D, lon, lat) {
+    const out = [];
+    for (const p of D.provinces) if (inBox(p.bb, lon, lat, 0) && inRings(p.rings, lon, lat) && !out.includes(p.id)) out.push(p.id);
+    return out;
   }
 
   // ---------- inputs ----------
@@ -276,14 +356,17 @@
 
   // ---------- rule matching ----------
   // rule.where: { everywhere:true } | { layer, features?, inside:true } | { layer, features?, within_m } | { layer, features?, outside:true, within_layer?, within_features? }
+  const WITHIN = new WeakMap(); // the jurisdiction an outside-the-zones rule is limited to, as one remembered `where`
+  const EMPTY = [], MISS = Object.freeze({ ok: false }), HIT = Object.freeze({ ok: true }); // shared answers: hit() runs for every rule at every point
   function hit(pk, where, x, y) {
-    if (where.everywhere) return { ok: true };
+    if (where.everywhere) return HIT;
     const L = pk.layers.get(where.layer);
     if (!L) return { missing: where.layer };
     if (!L.features) return { unloaded: where.layer };
     const pad = where.within_m || 0;
     let inside = null, near = null;
-    const feats = L.features, list = where.features ? byWhere(feats, where) : candidates(feats, x - pad, y - pad, x + pad, y + pad);
+    const feats = L.features, named = where.features ? whereList(feats, where) : null;
+    const list = named ? (inBox(named.bb, x, y, pad) ? named.out : EMPTY) : candidates(feats, x - pad, y - pad, x + pad, y + pad);
     for (let k = 0, n = list ? list.length : feats.length; k < n; k++) {
       const f = feats[list ? list[k] : k];
       if (!inBox(f.bb, x, y, pad)) continue;
@@ -291,13 +374,13 @@
       if (pad) { const d = distToParts(f.parts, x, y, f.closed); if (d <= pad && (!near || d < near.d)) near = { f, d }; }
     }
     if (where.outside) { // "shooting only inside mapped zones" (e.g. a bylaw's permitted areas): hit = inside the jurisdiction but outside every zone
-      if (inside) return { ok: false };
-      if (where.within_layer) { const w = hit(pk, { layer: where.within_layer, features: where.within_features, inside: true }, x, y); return w.ok ? { ok: true, feature: w.feature } : w; }
+      if (inside) return MISS;
+      if (where.within_layer) { let ww = WITHIN.get(where); if (!ww) { ww = { layer: where.within_layer, features: where.within_features, inside: true }; WITHIN.set(where, ww); } const w = hit(pk, ww, x, y); return w.ok ? { ok: true, feature: w.feature } : w; }
       return { ok: true };
     }
     if (inside) return { ok: true, feature: inside, d: 0 };
     if (near) return { ok: true, feature: near.f, d: near.d };
-    return { ok: false };
+    return MISS;
   }
 
   // day / md: ymd(when) and mmdd(when), passed in by callers that check many rules for one moment
@@ -460,11 +543,22 @@
   // q: { lon, lat, accuracy_m?, firearm?, when?: Date, activity?: 'target_shooting' }
   function evaluate(D, q) {
     const when = q.when || new Date(), activity = q.activity || 'target_shooting', tags = firearmTags(q.firearm);
-    const prov = provinceAt(D, q.lon, q.lat);
+    const here = q.province ? [q.province] : provincesAt(D, q.lon, q.lat);
+    if (here.length > 1) return borderAnswer(D, q, here);
+    const prov = here[0] || null;
     const base = { engine: ENGINE_VERSION, at: when.toISOString(), lon: q.lon, lat: q.lat, province: prov };
-    if (!prov) return finish(Object.assign(base, { checks: [{ status: 'unconfirmed', key: 'outside', why: 'Shootable covers BC and Alberta only' }] }));
+    // no outline for a covered province whose box holds the spot (the outlines file didn't load): that isn't "outside",
+    // it's not knowing which province this is, and the answer says so
+    if (!prov) {
+      const unknown = PROVS.ids('live').filter(id => !D.provinces.some(p => p.id === id) && PROVS.touching([q.lon, q.lat, q.lon, q.lat], ['live']).includes(id));
+      if (unknown.length) return finish(Object.assign(base, { checks: [{ status: 'unconfirmed', key: 'outlines', why: `Shootable couldn't load where ${PROVS.list(unknown.map(PROVS.short))} ends, so it can't tell which province this spot is in. Restart the app; with signal it downloads them again.` }] }));
+      return finish(Object.assign(base, { checks: [{ status: 'unconfirmed', key: 'outside', why: PROVS.coverageLine() }] }));
+    }
     const pk = D.packs[prov];
-    if (!pk) return finish(Object.assign(base, { checks: [{ status: 'unconfirmed', key: 'pack', why: `${prov === 'AB' ? 'Alberta' : 'BC'} rules aren't available right now. The other province is unaffected.` }] }));
+    // No pack for a province the app covers is an outage; for one it doesn't cover yet, it is simply not covered.
+    if (!pk) return finish(Object.assign(base, { checks: [PROVS.ids('live').includes(prov) || !PROVS.get(prov)
+      ? { status: 'unconfirmed', key: 'pack', why: `${PROVS.short(prov)} rules aren't available right now. ${Object.keys(D.packs).length ? 'Other provinces are unaffected.' : 'Open Shootable with signal to load them.'}` }
+      : { status: 'unconfirmed', key: 'outside', why: PROVS.coverageLine() }] }));
     const [x, y] = pk.proj(q.lon, q.lat);
     const rules = applicable(pk, tags, when, activity);
     const checks = checkPoint(pk, x, y, rules);
@@ -498,6 +592,21 @@
     const JL = pk.layers.get('jurisdictions'), jf = JL && JL.features ? containing(JL.features, x, y) : null;
     const jurisdiction = jf ? { name: jf.name || null, kind: jf.kind || null } : null;
     return finish(Object.assign(base, { checks, x, y, rulesChecked, layers, jurisdiction, buildings, pack: { version: pk.version, built: pk.built }, live: pk.feeds }));
+  }
+
+  // A spot inside two provinces' outlines (the strip along a border): each province answers from its own pack and the
+  // stricter answer is the answer, so one province's pack can never clear a spot that is really in the other. If one
+  // of them can't answer (no pack, or not covered yet), the answer is at best Not confirmed, and says why.
+  function borderAnswer(D, q, ids) {
+    const each = ids.map(id => evaluate(D, Object.assign({}, q, { province: id })));
+    each.sort((a, b) => (rank[b.state] || 0) - (rank[a.state] || 0)); // prohibited, then unconfirmed, then clear
+    const ans = each[0], names = PROVS.list(ids.map(PROVS.short));
+    ans.border = ids;
+    // said on every border answer, naming the province whose rules decided a stricter one (multi-province UX 2026-11-29)
+    ans.checks.push({ status: 'condition', key: 'border', why: ans.state === 'clear'
+      ? `This spot is on the boundary between ${names}. Both provinces' rules were checked. Know which side you are on: the rules differ.`
+      : `This spot is on the boundary between ${names}. Both provinces' rules were checked; this answer is ${PROVS.short(ans.province)}'s, the stricter of the two. Know which side you are on.` });
+    return finish(ans);
   }
 
   function finish(ans) {
@@ -543,7 +652,7 @@
   const DR_ORDER = ['building', 'road', 'trail', 'rail', 'property_line', 'park', 'closed_area', 'reserve', 'rec_site'];
   function downrange(D, q) {
     const prov = provinceAt(D, q.lon, q.lat), pk = prov && D.packs[prov];
-    if (!pk) return { ok: false, why: prov ? 'Rules for this province aren\'t loaded' : 'Shootable covers BC and Alberta only' };
+    if (!pk) return { ok: false, why: prov ? 'Rules for this province aren\'t loaded' : PROVS.coverageLine() };
     const [ox, oy] = pk.proj(q.lon, q.lat);
     let elev = Number.isFinite(q.elevation_m) ? q.elevation_m : null, elevSrc = elev !== null ? 'gps' : null;
     if (elev === null) { elev = elevationAt(pk, ox, oy); elevSrc = elev !== null ? 'spot_heights' : null; }
@@ -560,6 +669,7 @@
     const sb = bboxOf([pts]);
     const tiles = [...pk.regions.values()];
     const covered = pts.every(([x, y]) => tiles.some(t => inBox(t.bbox, x, y, 0)));
+    const dataIn = covered ? 'all' : pts.some(([x, y]) => tiles.some(t => inBox(t.bbox, x, y, 0))) ? 'part' : 'none'; // how much of the arc has downloaded tiles
     // the t-interval of segment A→B inside the wedge (local coords, origin at the shooter), then the nearest point in it
     const segIn = (ax, ay, bx, by) => {
       let t0 = 0, t1 = 1;
@@ -601,16 +711,40 @@
     for (const it of items) (byRole[it.role] = byRole[it.role] || { count: 0, nearest_m: it.d }).count++;
     const roles = Object.keys(byRole).sort((a, b) => DR_ORDER.indexOf(a) - DR_ORDER.indexOf(b));
     return { ok: true, province: prov, lon: q.lon, lat: q.lat, bearing_deg: q.bearing_deg || 0, arc_deg: arc, distance_m: R, elevation_m: Math.round(elev), elevation_source: elevSrc,
-      covered, items, by_role: roles.map(r => Object.assign({ role: r }, byRole[r])), layers: used,
+      covered, data: dataIn, items, by_role: roles.map(r => Object.assign({ role: r }, byRole[r])), layers: used,
       note: covered ? 'Mapped features only. Confirm your target and what\'s beyond it.'
+        : dataIn === 'none' ? 'No downrange data is downloaded for this arc, so buildings, roads and trails aren\'t listed. Mapped features only. Confirm your target and what\'s beyond it.'
         : 'Part of the arc is outside the downloaded downrange data, so features there aren\'t listed. Mapped features only. Confirm your target and what\'s beyond it.' };
   }
 
   // The state at one projected point for rules worked out once (applicable): the per-point part of evaluate, for
   // callers that check many points for one firearm and moment (field.js whereToGo). Whole-province checks (data age,
   // live feeds) are not in it: the caller reads those from one evaluate.
-  function stateAt(pk, x, y, rules) { return stateOf(checkPoint(pk, x, y, rules)); }
+  // Same result as stateOf(checkPoint(...)) (test.js checks it on every rule kind), without building the checks, and it
+  // stops at the first Prohibited.
+  function stateAt(pk, x, y, rules) {
+    let unsure = false;
+    for (const rule of rules) {
+      const h = hit(pk, rule.where, x, y);
+      if (h.missing || h.unloaded) { unsure = true; continue; }
+      if (!h.ok) continue;
+      if (rule.status === 'stale' || rule.effect === 'unconfirmed') { unsure = true; continue; }
+      if (rule.effect !== 'prohibited') continue; // a condition doesn't change the state
+      const u = unmapped(pk, rule, x, y);
+      if (u.some(v => v.resolved === 'clear')) continue;
+      if (u.some(v => !v.resolved)) { unsure = true; continue; }
+      return 'prohibited';
+    }
+    if (unsure) return 'unconfirmed';
+    for (const L of pk.layers.values()) { // the layer health and bylaw coverage parts of checkPoint
+      if (!L.required) continue;
+      if (!L.features || (L.status === 'stale' && (!L.staleRings || inRings(L.staleRings, x, y)))) return 'unconfirmed';
+    }
+    const J = pk.layers.get('jurisdictions');
+    if (J && J.features) { const j = containing(J.features, x, y); if (j && j.coverage !== 'verified') return 'unconfirmed'; }
+    return 'clear';
+  }
 
-  const api = { ENGINE_VERSION, STATE, ruleApplies, applicable, stateAt, prepare, setLive, addRegion, downrange, dangerDistance, evaluate, provinceAt, firearmTags, project: (code, lon, lat) => PROJ[code](lon, lat), decodeRing, encodeRing, inRings, distToParts };
+  const api = { ENGINE_VERSION, STATE, ruleApplies, applicable, stateAt, _stateFull: (pk, x, y, rules) => stateOf(checkPoint(pk, x, y, rules)), prepare, setLive, addRegion, removeRegion, downrange, dangerDistance, evaluate, provinceAt, provincesAt, coverageMask, firearmTags, project: (code, lon, lat) => { const f = projFor(code); if (!f) throw new Error(`Unknown projection ${code}`); return f(lon, lat); }, addPack, removePack, provinces: PROVS, decodeRing, encodeRing, inRings, distToParts };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Shootable = api;
 })(typeof self !== 'undefined' ? self : this);
