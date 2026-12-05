@@ -34,6 +34,11 @@ Protomaps, Copernicus DEM), credited in the footer.
 Tri-Cities screens show the idle prompt in the peek (no spot checked). Capture with the topo map from the bucket; no
 network for anything else.
 
+The Alberta block of **What every answer checks** and the FAQ's "Does it cover Alberta?" take their numbers from the
+Alberta pack's `build_report.json` (`layers.parks`, `layers.protected_areas`, `layers.plra`, `layers.pluz_firearm_restrictions`,
+`frz_traced`, `wildlife_areas`, `coverage.verified` of `layers.jurisdictions`, `layers.reserves`) and its build date
+("Alberta rules of"). Update them with each published Alberta pack.
+
 When the pack changes: re-check the Merritt spot (Safety section) with the engine (it must still answer No prohibition found), recapture the
 screens, and update the "BC rules of" dates and the numbers in **What every answer checks** (closed areas mapped and
 checked, municipalities and electoral areas verified; counts from `pack.json`: `closed_areas` features, and
