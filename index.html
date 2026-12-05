@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shootable: can I shoot here, right now?</title>
-<meta name="description" content="Tap a spot on BC Crown land and pick your firearm. Shootable tells you whether a rule we check bans shooting there today, names the rule, and shades the map around you.">
+<meta name="description" content="Tap a spot on Crown land in BC or Alberta and pick your firearm. Shootable tells you whether a rule we check bans shooting there today, names the rule, and shades the map around you.">
 <meta property="og:title" content="Shootable: can I shoot here, right now?">
 <meta property="og:description" content="Closed areas, town bylaws, parks, reserves and fire orders, checked for the spot and firearm you pick. Every answer shows its source.">
 <meta property="og:url" content="https://getshootable.app/">
@@ -163,6 +163,9 @@ section{scroll-margin-top:12px}
 
 /* what every answer checks, with how far the checking has got today */
 .covsec{background:var(--field2)}
+.covprov{font-family:'Khand',sans-serif;font-weight:700;font-size:30px;line-height:1;margin:44px 0 4px}
+.head+.covprov{margin-top:0}
+.covnote{color:var(--muted);font-size:16.5px;margin:0 0 14px}
 .cov{margin:0;padding:0;list-style:none;display:grid}
 .cov li{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px 48px;padding:20px 0;border-top:2px solid var(--ink)}
 .cov li:last-child{border-bottom:2px solid var(--ink)}
@@ -411,7 +414,7 @@ dialog.ea::backdrop{background:rgba(20,18,15,.72)}
 <div class="wrap hero-body">
 <div class="hero-copy">
 <h1>Can I shoot here, right now?</h1>
-<p class="lede">Put the crosshair on any spot in BC and pick your firearm. Shootable checks closed areas, town bylaws, parks, reserves and today's fire orders, and gives you one answer with the rule behind it.</p>
+<p class="lede">Put the crosshair on any spot in BC or Alberta and pick your firearm. Shootable checks closed areas, town bylaws, parks, reserves and today's fire orders, and gives you one answer with the rule behind it.</p>
 <div class="pin" aria-label="Example answer">
 <div class="verdict s-clear" id="exCard" aria-live="polite"><span class="demo-tag">Example</span><div class="badge" id="exBadge" aria-hidden="true"></div>
 <div><div class="word" id="exWord">No prohibition found</div><div class="why" id="exWhy">No rule Shootable checks bans a rifle here today. Stay 100 m from any dwelling, and off the highway's road allowance.</div><div class="where"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6Z"/><path d="M9 12h7M9 16h5"/></svg><span id="exWhere">Crown land south of Merritt · rules that apply everywhere</span></div></div></div>
@@ -423,14 +426,14 @@ dialog.ea::backdrop{background:rgba(20,18,15,.72)}
 <a class="btn primary" href="#early-access" data-early>Get early access</a>
 <a class="btn ghost" href="#answers">See how it answers</a>
 </div>
-<p class="fine">Google Play first, then the App Store. BC now, Alberta next. Checking a spot is always free; <a href="#pro" style="color:inherit">Pro</a> adds offline maps, downrange checks and alerts.</p>
+<p class="fine">Google Play first, then the App Store. BC and Alberta, Ontario next. Checking a spot is always free; <a href="#pro" style="color:inherit">Pro</a> adds offline maps, downrange checks and alerts.</p>
 </div>
 </div>
 </header>
 
 <div class="band">
 <div class="wrap"><ul>
-<li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span><b>Any spot in BC.</b> Tap the map, or search a town, lake, park or GPS coordinates, UTM included.</span></li>
+<li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span><b>Any spot in BC or Alberta.</b> Tap the map, or search a town, lake, park or GPS coordinates, UTM included.</span></li>
 <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span><b>Built for target shooting.</b> Rules that hunters are exempt from still count here.</span></li>
 <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6Z"/><path d="M9 12h7M9 16h5"/></svg><span><b>Shows its work.</b> Every answer names the regulation or bylaw and the date of the rules on your phone.</span></li>
 </ul>
@@ -505,8 +508,10 @@ dialog.ea::backdrop{background:rgba(20,18,15,.72)}
 <div class="head">
 <span class="eyebrow">Coverage</span>
 <h2>What every answer checks, and how far we've got</h2>
-<p>A source counts only after it has been checked against the original text. These are the numbers in the app today, from the BC rules of Nov 8, 2026. Each area or bylaw we finish turns Not confirmed into a firm answer, and your phone gets it with the next update.</p>
+<p>A source counts only after it has been checked against the original text. These are the numbers in the app today, province by province. Each area or bylaw we finish turns Not confirmed into a firm answer, and your phone gets it with the next update.</p>
 </div>
+<h3 class="covprov">British Columbia</h3>
+<p class="covnote">From the BC rules of Nov 8, 2026.</p>
 <ul class="cov">
 <li><div><b>Closed areas</b><span class="what">All 220 areas in BC's Closed Areas Regulation (B.C. Reg. 76/84) that restrict shooting: no-shooting areas, shot-only areas, seasonal closures and specified Crown land.</span></div><div class="today"><strong>37</strong><span>mapped and checked<small>For most of the rest we've drawn the area each one could cover. Answers say Not confirmed only inside it.</small></span></div></li>
 <li><div><b>Town bylaws</b><span class="what">The discharge bylaw of every municipality in BC, read against its source.</span></div><div class="today"><strong>60</strong><span>of 160 municipalities verified<small>14 more are verified but wait on their zone maps.</small></span></div></li>
@@ -516,6 +521,17 @@ dialog.ea::backdrop{background:rgba(20,18,15,.72)}
 <li><div><b>First Nations reserves</b><span class="what">The Nation's own bylaws apply on reserve land.</span></div><div class="today"><strong>1,602</strong><span>reserves, all mapped<small>Not confirmed, with a note to contact the Nation.</small></span></div></li>
 <li><div><b>Fire and evacuation orders</b><span class="what">BC Wildfire Service area restrictions and evacuation orders close the area. Fire bans are listed on the answer, exploding targets included.</span></div><div class="today"><strong>2 h</strong><span>refresh in fire season<small>An answer without a recent copy says Not confirmed.</small></span></div></li>
 <li><div><b>Rules that apply everywhere</b><span class="what">More than 100 m from any dwelling, school, church or occupied farm building, and never from a highway's road allowance.</span></div><div class="today"><strong>100 m</strong><span>and the road allowance, on every answer<small>Including No prohibition found.</small></span></div></li>
+</ul>
+<h3 class="covprov">Alberta</h3>
+<p class="covnote">From the Alberta rules of Dec 4, 2026.</p>
+<ul class="cov">
+<li><div><b>Parks and protected areas</b><span class="what">Alberta's parks regulation bans discharging firearms, air guns and bows in provincial parks, recreation areas and wildland parks without a park permit; its hunting exceptions cover hunting only. National parks ban it outside a park's rifle range.</span></div><div class="today"><strong>305</strong><span>provincial parks, recreation areas and wildland parks, all mapped<small>Plus 4 national parks. The 159 ecological reserves, natural areas, wilderness areas and heritage rangelands, and Wood Buffalo, answer Not confirmed.</small></span></div></li>
+<li><div><b>Public land</b><span class="what">Public land recreation areas and the 400 m either side of provincial trails are closed to shooting. Some public land use zones add firearm restriction areas.</span></div><div class="today"><strong>64</strong><span>recreation areas, all mapped, and every provincial trail<small>The firearm restriction areas in the Ghost and McLean Creek public land use zones are mapped and checked. Where the province publishes no map, the area answers Not confirmed.</small></span></div></li>
+<li><div><b>Wildlife Regulation areas</b><span class="what">Corridor and game bird sanctuaries, seasonal sanctuaries, wildlife control areas and lure sites, drawn from the survey descriptions in the Regulation (Alta. Reg. 143/97).</span></div><div class="today"><strong>25</strong><span>of 57 drawn areas checked<small>The rest answer Not confirmed inside the drawing until a person has checked it against the text.</small></span></div></li>
+<li><div><b>Municipal bylaws</b><span class="what">The discharge bylaw of each city, town, village, county and municipal district, read against its own text: town-wide bans, hamlet bans drawn from Alberta's hamlet outlines, and places whose full bylaw list has none.</span></div><div class="today"><strong>74</strong><span>of 346 local governments verified<small>The rest answer Not confirmed until their bylaws are read.</small></span></div></li>
+<li><div><b>Reserves and Métis settlements</b><span class="what">The Nation's or the settlement's own rules apply on its land.</span></div><div class="today"><strong>163</strong><span>reserves and settlements, all mapped<small>Not confirmed, with a note to contact the Nation or settlement.</small></span></div></li>
+<li><div><b>Fire orders and closures</b><span class="what">Alberta Wildfire's forest area closures close the area. Fire bans and restrictions are listed on the answer.</span></div><div class="today"><strong>2 h</strong><span>refresh in fire season<small>An answer without a recent copy says Not confirmed.</small></span></div></li>
+<li><div><b>Rules that apply everywhere</b><span class="what">The Wildlife Act's distances and limits, on every answer: occupied buildings, roads, night, and the occupant's consent on private land.</span></div><div class="today"><strong>183 m</strong><span>(200 yards) from an occupied building without permission<small>Including No prohibition found.</small></span></div></li>
 </ul>
 <div class="arms" aria-label="Firearms you can pick"><b>Pick your firearm:</b><span>Rifle</span><span>Shotgun with shot</span><span>Shotgun with slugs</span><span>Handgun</span><span>Muzzleloader</span><span>Air gun, low power</span><span>Air gun, high power</span><span>Bow or crossbow</span></div>
 <p class="note">Restricted and prohibited firearms get their own answer anywhere outside an approved range: Prohibited, with the reason.</p>
@@ -749,8 +765,8 @@ dialog.ea::backdrop{background:rgba(20,18,15,.72)}
 </div>
 <div class="wrap small">
 <span class="sibs">Also by 10ten Studio: <a href="https://gethuntable.app">Huntable</a><a href="https://getfishable.app">Fishable</a><a href="https://getcampable.app">Campable</a><a href="https://getpickable.app">Pickable</a></span>
-<span>Shootable is made by 10ten Studio Inc. It is not a government app and is not affiliated with the Government of British Columbia. It's a guide built from public regulations, bylaws and open data, not a lawyer's opinion. The official regulations and bylaws govern.</span>
-<span>App screens: map data © OpenStreetMap contributors (ODbL) via Protomaps; terrain from Copernicus DEM GLO-30 © DLR, Airbus (ESA/EU). Contours: BC TRIM. Photos by Artem Kniaz on <a href="https://unsplash.com/@artkniaz" target="_blank" rel="noopener">Unsplash</a>. Contains information licensed under the Open Government Licence – British Columbia.</span>
+<span>Shootable is made by 10ten Studio Inc. It is not a government app and is not affiliated with the Government of British Columbia or the Government of Alberta. It's a guide built from public regulations, bylaws and open data, not a lawyer's opinion. The official regulations and bylaws govern.</span>
+<span>App screens: map data © OpenStreetMap contributors (ODbL) via Protomaps; terrain from Copernicus DEM GLO-30 © DLR, Airbus (ESA/EU). Contours: BC TRIM. Photos by Artem Kniaz on <a href="https://unsplash.com/@artkniaz" target="_blank" rel="noopener">Unsplash</a>. Contains information licensed under the Open Government Licence – British Columbia and the Open Government Licence – Alberta.</span>
 </div>
 </footer>
 
