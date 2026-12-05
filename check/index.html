@@ -70,7 +70,7 @@ footer a{color:#fff}
   <p><span id="coords"></span><span class="cite" id="asof"></span></p>
   <div class="row"><label for="firearm"><b>Firearm</b></label><select id="firearm">
     <option value="rifle">Rifle</option><option value="shotgun-shot">Shotgun (shot)</option><option value="shotgun-slug">Shotgun (slug)</option><option value="muzzleloader">Muzzleloader</option>
-    <option value="handgun-restricted">Handgun (restricted)</option><option value="airgun-high">Air gun (over 500 fps and 5.7 J)</option>
+    <option value="airgun-high">Air gun (over 500 fps and 5.7 J)</option>
     <option value="airgun-low">Air gun (lower power)</option><option value="bow">Bow (longbow, recurve, compound)</option><option value="crossbow">Crossbow</option></select>
     <a class="btn" id="geo" href="#">Open in a maps app or Shootable</a></div>
 </div>
@@ -94,7 +94,7 @@ footer a{color:#fff}
   // live. Which provinces: the live ones in the registry (provinces.js) whose box holds the spot.
   var DATA = window.SHOOTABLE_DATA || 'https://data.getshootable.app/v1/';
   var FIREARMS = { 'rifle': { kind: 'rifle' }, 'shotgun-shot': { kind: 'shotgun', projectile: 'shot' }, 'shotgun-slug': { kind: 'shotgun', projectile: 'single' }, 'muzzleloader': { kind: 'muzzleloader' },
-    'handgun-restricted': { kind: 'handgun', class: 'restricted' }, 'airgun-high': { kind: 'airgun', power: 'high' }, 'airgun-low': { kind: 'airgun', power: 'low' }, 'bow': { kind: 'bow' }, 'crossbow': { kind: 'crossbow' } };
+    'airgun-high': { kind: 'airgun', power: 'high' }, 'airgun-low': { kind: 'airgun', power: 'low' }, 'bow': { kind: 'bow' }, 'crossbow': { kind: 'crossbow' } };
   var $ = function (id) { return document.getElementById(id); };
   function parse(frag) { // "lat,lon,firearm": the same shape field.js shareFragment writes
     var m = /^#?(-?\d{1,2}(?:\.\d+)?),(-?\d{1,3}(?:\.\d+)?)(?:,([a-z-]{2,24}))?$/.exec(String(frag || '').trim());

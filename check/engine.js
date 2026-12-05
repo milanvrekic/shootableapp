@@ -135,11 +135,18 @@
     const t = l2 ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / l2)) : 0;
     return Math.hypot(x - ax - t * dx, y - ay - t * dy);
   }
+  // Nearest distance to the outlines. A segment whose box is already at least `best` away on one axis can't be nearer,
+  // so it is passed over before the exact (square-root) distance: the same minimum, a fraction of the work on long
+  // outlines (a highway corridor of 40 000 points, a radio area).
   function distToParts(parts, x, y, closed) {
     let best = Infinity;
     for (const p of parts) {
       const n = p.length, last = closed ? n : n - 1;
-      for (let i = 0; i < last; i++) { const a = p[i], b = p[(i + 1) % n]; const d = segDist(x, y, a[0], a[1], b[0], b[1]); if (d < best) best = d; }
+      for (let i = 0; i < last; i++) {
+        const a = p[i], b = p[(i + 1) % n], ax = a[0], ay = a[1], bx = b[0], by = b[1];
+        if ((ax < bx ? ax : bx) - x >= best || x - (ax > bx ? ax : bx) >= best || (ay < by ? ay : by) - y >= best || y - (ay > by ? ay : by) >= best) continue;
+        const d = segDist(x, y, ax, ay, bx, by); if (d < best) best = d;
+      }
     }
     return best;
   }
@@ -149,18 +156,28 @@
   // Queries return feature indexes in the layer's original order, so every answer is identical to a full scan
   // (hit() keeps "first containing feature wins"). Features whose bbox covers too many cells sit in a short list
   // that every query checks (a regional district, a long closed-area polygon).
+  // The cell is 4 km, or finer for layers of small things (downrange tiles: tens of thousands of buildings and parcels
+  // in 20 km), about four times a typical feature, never under 500 m; the limits below keep the same areas.
   const GRID_CELL = 4000, GRID_MAX_CELLS = 400, INDEXES = new WeakMap();
+  function cellFor(features) {
+    const ext = [], step = Math.max(1, Math.floor(features.length / 256));
+    for (let i = 0; i < features.length; i += step) { const b = features[i].bb; if (b && isFinite(b[0])) ext.push(Math.max(b[2] - b[0], b[3] - b[1])); }
+    if (!ext.length) return GRID_CELL;
+    ext.sort((a, b) => a - b);
+    return Math.max(500, Math.min(GRID_CELL, Math.ceil(4 * ext[ext.length >> 1] / 500) * 500));
+  }
   function indexOf(features) {
     let ix = INDEXES.get(features);
     if (ix) return ix;
+    const cell = cellFor(features), maxCells = GRID_MAX_CELLS * (GRID_CELL / cell) ** 2;
     const cells = new Map(), big = [];
     for (let i = 0; i < features.length; i++) {
       const b = features[i].bb; if (!b || !isFinite(b[0])) continue;
-      const x0 = Math.floor(b[0] / GRID_CELL), x1 = Math.floor(b[2] / GRID_CELL), y0 = Math.floor(b[1] / GRID_CELL), y1 = Math.floor(b[3] / GRID_CELL);
-      if ((x1 - x0 + 1) * (y1 - y0 + 1) > GRID_MAX_CELLS) { big.push(i); continue; }
+      const x0 = Math.floor(b[0] / cell), x1 = Math.floor(b[2] / cell), y0 = Math.floor(b[1] / cell), y1 = Math.floor(b[3] / cell);
+      if ((x1 - x0 + 1) * (y1 - y0 + 1) > maxCells) { big.push(i); continue; }
       for (let cx = x0; cx <= x1; cx++) for (let cy = y0; cy <= y1; cy++) { const k = cx * 65536 + cy; const a = cells.get(k); if (a) a.push(i); else cells.set(k, [i]); }
     }
-    ix = { cells, big }; INDEXES.set(features, ix); return ix;
+    ix = { cells, big, cell, maxCells }; INDEXES.set(features, ix); return ix;
   }
   // Indexes of features whose bbox may meet the box [x0,y0,x1,y1], ascending (original order).
   const mergeSorted = (a, b) => { const out = new Array(a.length + b.length); let i = 0, j = 0, k = 0;
@@ -169,12 +186,19 @@
   function candidates(features, x0, y0, x1, y1) {
     if (features.length < 32) return null; // small layers: a plain scan is as fast
     const ix = indexOf(features);
-    const cx0 = Math.floor(x0 / GRID_CELL), cx1 = Math.floor(x1 / GRID_CELL), cy0 = Math.floor(y0 / GRID_CELL), cy1 = Math.floor(y1 / GRID_CELL);
+    const C = ix.cell, cx0 = Math.floor(x0 / C), cx1 = Math.floor(x1 / C), cy0 = Math.floor(y0 / C), cy1 = Math.floor(y1 / C);
     if (cx0 === cx1 && cy0 === cy1) { const a = ix.cells.get(cx0 * 65536 + cy0); return a ? (ix.big.length ? mergeSorted(a, ix.big) : a) : ix.big; } // a point: cell lists are already ascending
-    if ((cx1 - cx0 + 1) * (cy1 - cy0 + 1) > 4 * GRID_MAX_CELLS) return null; // a huge query box: scan
-    const seen = new Set(ix.big);
-    for (let cx = cx0; cx <= cx1; cx++) for (let cy = cy0; cy <= cy1; cy++) { const a = ix.cells.get(cx * 65536 + cy); if (a) for (const i of a) seen.add(i); }
-    return [...seen].sort((a, b) => a - b);
+    if ((cx1 - cx0 + 1) * (cy1 - cy0 + 1) > 4 * ix.maxCells) return null; // a huge query box: scan
+    // a box: the cells' lists marked in one byte per feature, then read back in order (no set, no sort; a downrange fan
+    // over dense building and parcel tiles meets tens of thousands of entries). Same indexes, ascending.
+    const mark = ix.mark || (ix.mark = new Uint8Array(features.length));
+    let lo = features.length, hi = -1, n = 0;
+    const put = (i) => { if (!mark[i]) { mark[i] = 1; n++; if (i < lo) lo = i; if (i > hi) hi = i; } };
+    for (const i of ix.big) put(i);
+    for (let cx = cx0; cx <= cx1; cx++) for (let cy = cy0; cy <= cy1; cy++) { const a = ix.cells.get(cx * 65536 + cy); if (a) for (let k = 0; k < a.length; k++) put(a[k]); }
+    const out = new Array(n);
+    for (let i = lo, k = 0; i <= hi; i++) if (mark[i]) { mark[i] = 0; out[k++] = i; }
+    return out;
   }
   // Indexes (ascending) of the features with the given ids: a rule naming features skips the rest of the layer.
   const ID_INDEX = new WeakMap(), ID_LISTS = new WeakMap();
@@ -356,6 +380,9 @@
 
   // ---------- rule matching ----------
   // rule.where: { everywhere:true } | { layer, features?, inside:true } | { layer, features?, within_m } | { layer, features?, outside:true, within_layer?, within_features? }
+  //   | { layer, first: <class> }: the layer's features carry `rank` and `class`; hits when, of the features that hold the
+  //     spot, the one with the lowest rank has this class (land worked out by elimination: the first record that covers a
+  //     spot decides, as in the sibling apps' land answers)
   const WITHIN = new WeakMap(); // the jurisdiction an outside-the-zones rule is limited to, as one remembered `where`
   const EMPTY = [], MISS = Object.freeze({ ok: false }), HIT = Object.freeze({ ok: true }); // shared answers: hit() runs for every rule at every point
   function hit(pk, where, x, y) {
@@ -363,6 +390,16 @@
     const L = pk.layers.get(where.layer);
     if (!L) return { missing: where.layer };
     if (!L.features) return { unloaded: where.layer };
+    if (where.first !== undefined) {
+      const fs = L.features, cand = candidates(fs, x, y, x, y);
+      let best = null;
+      for (let k = 0, n = cand ? cand.length : fs.length; k < n; k++) {
+        const f = fs[cand ? cand[k] : k];
+        if (!f.closed || (best && !((f.rank || 0) < (best.rank || 0))) || !inBox(f.bb, x, y, 0)) continue;
+        if (inRings(f.parts, x, y)) best = f;
+      }
+      return best && best.class === where.first ? { ok: true, feature: best, d: 0 } : MISS;
+    }
     const pad = where.within_m || 0;
     let inside = null, near = null;
     const feats = L.features, named = where.features ? whereList(feats, where) : null;
@@ -402,9 +439,46 @@
     return true;
   }
   // The rules that apply for one firearm, moment and activity (the same for every point of one answer).
+  // Remembered per pack rule list, firearm, day and activity: the list only changes with those (a new pack or feed
+  // replaces pk.rules), and the same array back lets its spatial plan (planFor) be reused across answers. Callers
+  // read the list, never change it.
   function applicable(pk, tags, when, activity) {
     const day = ymd(when), md = mmdd(when);
-    return pk.rules.filter(rule => ruleApplies(rule, tags, when, activity, day, md));
+    let c = APPLICABLE.get(pk.rules); if (!c) { c = new Map(); APPLICABLE.set(pk.rules, c); }
+    const k = [...tags].sort().join(',') + '|' + day + '|' + activity;
+    let out = c.get(k);
+    if (!out) { out = pk.rules.filter(rule => ruleApplies(rule, tags, when, activity, day, md)); if (c.size > 32) c.clear(); c.set(k, out); }
+    return out;
+  }
+  const APPLICABLE = new WeakMap();
+  // Which of a rule list can hit near a point: most rules name one town's or one area's features, and a point is near
+  // very few of them. Rules that name loaded features go in a grid by the box around those features (plus their
+  // distance); every other rule (everywhere, a whole layer, outside-the-zones, a missing or unloaded layer) is always
+  // asked. A rule left out could only have missed (hit() checks the same box first), so the checks are the same as
+  // asking every rule, in the same order. Remembered per rule list and pack layers (a downrange tile or feed swaps those).
+  const PLAN_CELL = 20000, PLAN_MAX_CELLS = 256, PLANS = new WeakMap();
+  function planFor(pk, rules) {
+    const p = PLANS.get(rules);
+    if (p && p.layers === pk.layers) return p;
+    const always = [], cells = new Map();
+    for (let i = 0; i < rules.length; i++) {
+      const w = rules[i].where, L = w.layer ? pk.layers.get(w.layer) : null;
+      if (!w.features || w.outside || w.first !== undefined || !L || !L.features) { always.push(i); continue; }
+      const bb = whereList(L.features, w).bb, pad = w.within_m || 0;
+      if (!isFinite(bb[0])) continue; // names no feature in the layer: it never hits
+      const x0 = Math.floor((bb[0] - pad) / PLAN_CELL), x1 = Math.floor((bb[2] + pad) / PLAN_CELL), y0 = Math.floor((bb[1] - pad) / PLAN_CELL), y1 = Math.floor((bb[3] + pad) / PLAN_CELL);
+      if ((x1 - x0 + 1) * (y1 - y0 + 1) > PLAN_MAX_CELLS) { always.push(i); continue; }
+      for (let cx = x0; cx <= x1; cx++) for (let cy = y0; cy <= y1; cy++) { const k = cx * 65536 + cy; const a = cells.get(k); if (a) a.push(i); else cells.set(k, [i]); }
+    }
+    const plan = { layers: pk.layers, always, cells, merged: new Map() };
+    PLANS.set(rules, plan); return plan;
+  }
+  // Indexes (ascending) of the rules to ask at a point.
+  function rulesNear(pk, rules, x, y) {
+    const plan = planFor(pk, rules), k = Math.floor(x / PLAN_CELL) * 65536 + Math.floor(y / PLAN_CELL);
+    let m = plan.merged.get(k);
+    if (!m) { const c = plan.cells.get(k); m = c ? mergeSorted(plan.always, c) : plan.always; if (plan.merged.size > 4096) plan.merged.clear(); plan.merged.set(k, m); }
+    return m;
   }
   // A date the data carries that can't be read is treated as too old: the answer says so instead of skipping the check.
   const ageOf = (when, iso, unit) => { const t = Date.parse(iso); return Number.isFinite(t) ? (when - t) / unit : Infinity; };
@@ -434,8 +508,9 @@
   // ---------- evaluation at one projected point ----------
   // rules: applicable(pk, tags, when, activity), worked out once per answer
   function checkPoint(pk, x, y, rules) {
-    const checks = [];
-    for (const rule of rules) {
+    const checks = [], near = rulesNear(pk, rules, x, y);
+    for (let ri = 0; ri < near.length; ri++) {
+      const rule = rules[near[ri]];
       const L = rule.where.layer ? pk.layers.get(rule.where.layer) : null;
       const h = hit(pk, rule.where, x, y);
       if (h.missing || h.unloaded) {
@@ -686,18 +761,33 @@
       let t = l2 ? -(ax * dx + ay * dy) / l2 : 0; t = Math.max(t0, Math.min(t1, t));
       return Math.hypot(ax + t * dx, ay + t * dy);
     };
+    // A feature whose box lies wholly behind the shooter or wholly past one edge of the wedge can't be in it (each is a
+    // half-plane, so a box with all four corners outside one is outside it): the same test segIn makes per segment, once.
+    const outsideWedge = (bb) => {
+      let back = 0, left = 0, right = 0;
+      for (let k = 0; k < 4; k++) { const x = (k & 1 ? bb[2] : bb[0]) - ox, y = (k & 2 ? bb[3] : bb[1]) - oy, dt = x * ux + y * uy, cr = ux * y - uy * x;
+        if (dt < 0) back++; if (tanH * dt - cr < 0) left++; if (tanH * dt + cr < 0) right++; }
+      return back === 4 || left === 4 || right === 4;
+    };
     const items = [], used = [];
+    // A segment wholly to one side of the sector's box can't reach the wedge within R. The box above is drawn through
+    // sampled arc points, so it is widened by the most the arc can bulge between samples (plus a metre): nothing that
+    // could count is passed over, and on a long outline (a closed area of 40 000 points) most segments are.
+    const bulge = R * (1 - Math.cos(half / 8)) + 1, sx0 = sb[0] - bulge, sy0 = sb[1] - bulge, sx1 = sb[2] + bulge, sy1 = sb[3] + bulge;
     for (const L of pk.layers.values()) {
       if (!L.downrange || !L.features) continue;
       used.push({ id: L.id, title: L.title, data_as_of: L.data_as_of, role: L.downrange });
       const asLines = L.downrange === 'property_line';
       for (const f of nearby(L.features, sb[0], sb[1], sb[2], sb[3])) {
         if (f.bb[2] < sb[0] || f.bb[0] > sb[2] || f.bb[3] < sb[1] || f.bb[1] > sb[3]) continue;
+        if (outsideWedge(f.bb)) continue;
         let d = Infinity;
         if (f.closed && !asLines && inBox(f.bb, ox, oy, 0) && inRings(f.parts, ox, oy)) d = 0;
         else for (const p of f.parts) {
           const n = p.length, last = f.closed ? n : n - 1;
-          for (let i = 0; i < last; i++) { const a = p[i], c = p[(i + 1) % n]; const v = segIn(a[0] - ox, a[1] - oy, c[0] - ox, c[1] - oy); if (v < d) d = v; }
+          for (let i = 0; i < last; i++) { const a = p[i], c = p[(i + 1) % n];
+            if ((a[0] < sx0 && c[0] < sx0) || (a[0] > sx1 && c[0] > sx1) || (a[1] < sy0 && c[1] < sy0) || (a[1] > sy1 && c[1] > sy1)) continue;
+            const v = segIn(a[0] - ox, a[1] - oy, c[0] - ox, c[1] - oy); if (v < d) d = v; }
           if (p.length === 1) { const v = segIn(p[0][0] - ox, p[0][1] - oy, p[0][0] - ox, p[0][1] - oy); if (v < d) d = v; }
         }
         if (d <= R) items.push({ role: L.downrange, layer: L.id, id: f.id, name: f.name || null, d: Math.round(d) });
@@ -722,10 +812,13 @@
   // live feeds) are not in it: the caller reads those from one evaluate.
   // Same result as stateOf(checkPoint(...)) (test.js checks it on every rule kind), without building the checks, and it
   // stops at the first Prohibited.
-  function stateAt(pk, x, y, rules) {
+  function stateAt(pk, x, y, rules) { return stateOver(pk, x, y, rules, rulesNear(pk, rules, x, y)); }
+  // every rule, no plan: what the plan must always agree with (test.js and smoke_pack.js check it on every pack)
+  function stateScan(pk, x, y, rules) { return stateOver(pk, x, y, rules, rules.map((r, i) => i)); }
+  function stateOver(pk, x, y, rules, near) {
     let unsure = false;
-    for (const rule of rules) {
-      const h = hit(pk, rule.where, x, y);
+    for (let ri = 0; ri < near.length; ri++) {
+      const rule = rules[near[ri]], h = hit(pk, rule.where, x, y);
       if (h.missing || h.unloaded) { unsure = true; continue; }
       if (!h.ok) continue;
       if (rule.status === 'stale' || rule.effect === 'unconfirmed') { unsure = true; continue; }
@@ -745,6 +838,6 @@
     return 'clear';
   }
 
-  const api = { ENGINE_VERSION, STATE, ruleApplies, applicable, stateAt, _stateFull: (pk, x, y, rules) => stateOf(checkPoint(pk, x, y, rules)), prepare, setLive, addRegion, removeRegion, downrange, dangerDistance, evaluate, provinceAt, provincesAt, coverageMask, firearmTags, project: (code, lon, lat) => { const f = projFor(code); if (!f) throw new Error(`Unknown projection ${code}`); return f(lon, lat); }, addPack, removePack, provinces: PROVS, decodeRing, encodeRing, inRings, distToParts };
+  const api = { ENGINE_VERSION, STATE, ruleApplies, applicable, stateAt, _stateFull: (pk, x, y, rules) => stateOf(checkPoint(pk, x, y, rules)), _stateScan: stateScan, prepare, setLive, addRegion, removeRegion, downrange, dangerDistance, evaluate, provinceAt, provincesAt, coverageMask, firearmTags, project: (code, lon, lat) => { const f = projFor(code); if (!f) throw new Error(`Unknown projection ${code}`); return f(lon, lat); }, addPack, removePack, provinces: PROVS, decodeRing, encodeRing, inRings, distToParts, byIds };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Shootable = api;
 })(typeof self !== 'undefined' ? self : this);
