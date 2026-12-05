@@ -4,7 +4,10 @@ Static page in the 10ten app-page style (same system as Huntable's and Fishable'
 Sans, bark/field neutrals, one brand colour. Crimson stays on the mark; buttons are the app's sage. Red means only
 Prohibited and amber only Not confirmed, as in the app; hazards in the diagrams are drawn in sand and white.
 
-- `index.html`: the whole page. `faq/index.html`: questions.
+- `index.html`: the whole page. `faq/index.html`: questions. `privacy/index.html` and `terms/index.html`: privacy policy and
+  terms of use, linked from both footers (and the privacy section and sign-up form). They describe what the app actually
+  sends (RevenueCat counts, Google Play, Cloudflare data, Esri imagery, the wind window's weather provider, Netlify form);
+  update them when that changes, with the date at the top. Drafts until a BC lawyer has reviewed them.
 - `img/app-*.webp`: real screens from the app (see below). `img/contours.svg`: BC TRIM contours (40 m), built with
   `pipeline/bc/draft_lib.py`. `img/map-merritt.svg`: the old hero's map, no longer used on the page.
 - `fonts/`: copied from Huntable (OFL).
@@ -12,27 +15,33 @@ Prohibited and amber only Not confirmed, as in the app; hazards in the diagrams 
   moves that same form into a dialog and back. There's no Netlify site for Shootable yet.
 - Never write "legal" in page copy (CLAUDE.md). Invented examples (downrange, lanes, alerts) are labelled as such and
   name no real places.
+- `check/index.html`: the page a shared answer's link opens (`/check/#lat,lon,firearm`). It reads the spot from the
+  fragment (never sent to the site), loads `check/engine.js` (a copy of `app/engine.js`: copy it again after every engine
+  change; `scripts/web/test_check.py` checks) and the BC pack from the data bucket, and answers for today. `noindex`.
 - `shootableapp` is the published copy: edit here, then copy `web/` there.
 
 ## App screens
 
 Phone screens are screenshots of the real app (`app/`, built with `python3 app/build.py release` on the `data-bc` pack and
-the fire feed), at 390x844 and 2x, saved as `.webp` (2x) and `-1x.webp`, by shootable's `scripts/store/site_shots.py`. Map: the self-hosted topo (OpenStreetMap via
+the fire feed), at 390x844 and 2x, saved as `.webp` (2x) and `-1x.webp`, by `scripts/store/site_shots.py`. Map: the self-hosted topo (OpenStreetMap via
 Protomaps, Copernicus DEM), credited in the footer.
 
 | File | View | Firearm |
 | --- | --- | --- |
-| `app-merritt-rifle` | -120.876, 49.9865, z10.2; answer at -120.9028, 50.0525 (No prohibition found), downrange arc hidden | Rifle |
-| `app-tricities-rifle` / `-shot` | -122.72, 49.27, z11.2, Areas on | Rifle / Shotgun with shot |
+| `app-merritt-rifle` | answer at -120.9028, 50.0525 (No prohibition found), sheet open; map at z11.2 on the pin, panned 330 px so the pin shows above the sheet | Rifle |
+| `app-tricities-rifle` / `-shot` | -122.72, 49.27, z11.2, Areas on, 3D (browsing, 1.4x) | Rifle / Shotgun with shot |
 
-When the pack changes: re-check the hero spot with the engine (it must still answer No prohibition found), recapture the
+Tri-Cities screens show the idle prompt in the peek (no spot checked). Capture with the topo map from the bucket; no
+network for anything else.
+
+When the pack changes: re-check the Merritt spot (Safety section) with the engine (it must still answer No prohibition found), recapture the
 screens, and update the "BC rules of" dates and the numbers in **What every answer checks** (closed areas mapped and
 checked, municipalities and electoral areas verified; counts from `pack.json`: `closed_areas` features, and
 `jurisdictions` by `kind` and `coverage`). The FAQ's "Why does it say Not confirmed so often?" quotes the same numbers.
 
-## Source and deploy
+## Hero example card
 
-Built from `web/` in the private `milanvrekic/shootable` repo (landing page and FAQ as of 2026-11-06). This repo is the
-published copy: edit there, then copy `web/` here. It is plain static files with no build step, so any static host serves
-it from the repo root. The early-access form (`data-netlify`) only works on Netlify. The page's canonical URL is
-`https://getshootable.app/`.
+The hero follows the 10ten family pattern (Huntable, Fishable, Campable): a question headline and a tappable example
+answer card. Its cases live in the script at the bottom of `index.html` (spots: Crown land south of Merritt, Coquitlam,
+a recreation site, a fire area restriction; firearms: rifle, shotgun with shot). Keep them in step with what the pack
+answers: if Coquitlam's zone map is verified, its shot answer changes.
