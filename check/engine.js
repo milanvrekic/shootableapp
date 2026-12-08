@@ -16,7 +16,7 @@
 (function (root) {
   'use strict';
 
-  const ENGINE_VERSION = 'sh-0.6 (2026-12-06)';
+  const ENGINE_VERSION = 'sh-0.7 (2026-12-08)';
   const STATE = { prohibited: 'Prohibited', clear: 'No prohibition found', unconfirmed: 'Not confirmed' };
   const RING_POINTS = 8;
   const DEFAULT_MAX_AGE_DAYS = 30; // a pack older than this answers NOT CONFIRMED until it is updated
@@ -307,7 +307,7 @@
     for (const d of pk.liveDecl) {
       const f = pk.liveFeeds.get(d.id); if (!f) continue;
       for (const L of f.layers) layers.set(L.id, L);
-      rules.push(...f.raw.rules);
+      rules.push(...f.raw.rules); for (const r of f.raw.rules) LIVE_RULES.add(r);
       feeds[d.id] = { built: f.raw.built, version: f.raw.version, maxAgeHours: Math.min(d.max_age_hours, f.raw.max_age_hours || d.max_age_hours) };
     }
     pk.layers = layers; pk.rules = rules; pk.feeds = feeds;
@@ -442,14 +442,22 @@
   // Remembered per pack rule list, firearm, day and activity: the list only changes with those (a new pack or feed
   // replaces pk.rules), and the same array back lets its spatial plan (planFor) be reused across answers. Callers
   // read the list, never change it.
-  function applicable(pk, tags, when, activity) {
-    const day = ymd(when), md = mmdd(when);
+  // now: a plan for another day (Plan a day). The pack's rules are taken for that day (seasonal closures, dated
+  // orders), the live feeds' rules (fire orders) for now: an order in force today is assumed still in force then, and
+  // one that starts later isn't published yet. The answer says both can change before the day.
+  function applicable(pk, tags, when, activity, now) {
+    const day = ymd(when), md = mmdd(when), plan = now && ymd(now) !== day ? now : null;
     let c = APPLICABLE.get(pk.rules); if (!c) { c = new Map(); APPLICABLE.set(pk.rules, c); }
-    const k = [...tags].sort().join(',') + '|' + day + '|' + activity;
+    const k = [...tags].sort().join(',') + '|' + day + '|' + activity + (plan ? '|now ' + ymd(plan) : '');
     let out = c.get(k);
-    if (!out) { out = pk.rules.filter(rule => ruleApplies(rule, tags, when, activity, day, md)); if (c.size > 32) c.clear(); c.set(k, out); }
+    if (!out) {
+      const nd = plan && ymd(plan), nmd = plan && mmdd(plan);
+      out = pk.rules.filter(rule => plan && LIVE_RULES.has(rule) ? ruleApplies(rule, tags, plan, activity, nd, nmd) : ruleApplies(rule, tags, when, activity, day, md));
+      if (c.size > 32) c.clear(); c.set(k, out);
+    }
     return out;
   }
+  const LIVE_RULES = new WeakSet(); // rules that came from a live feed (applyLive)
   const APPLICABLE = new WeakMap();
   // Which of a rule list can hit near a point: most rules name one town's or one area's features, and a point is near
   // very few of them. Rules that name loaded features go in a grid by the box around those features (plus their
@@ -621,13 +629,17 @@
   }
 
   // ---------- public: evaluate a spot ----------
-  // q: { lon, lat, accuracy_m?, firearm?, when?: Date, activity?: 'target_shooting' }
+  // q: { lon, lat, accuracy_m?, firearm?, when?: Date, activity?: 'target_shooting', now?: Date }
+  // now (Plan a day): the real moment when `when` is a planned day. The pack's rules answer for that day; fire orders
+  // and the age of the data are taken as of now (see applicable), and the answer carries a `plan` condition saying so.
   function evaluate(D, q) {
-    const when = q.when || new Date(), activity = q.activity || 'target_shooting', tags = firearmTags(q.firearm);
+    const when = q.when ? new Date(q.when) : new Date(), activity = q.activity || 'target_shooting', tags = firearmTags(q.firearm);
+    const now = q.now ? new Date(q.now) : null, plan = now && ymd(now) !== ymd(when) ? now : null, ageAt = plan || when;
     const here = q.province ? [q.province] : provincesAt(D, q.lon, q.lat);
     if (here.length > 1) return borderAnswer(D, q, here);
     const prov = here[0] || null;
     const base = { engine: ENGINE_VERSION, at: when.toISOString(), lon: q.lon, lat: q.lat, province: prov };
+    if (plan) base.plan = { day: ymd(when), asOf: plan.toISOString() };
     // no outline for a covered province whose box holds the spot (the outlines file didn't load): that isn't "outside",
     // it's not knowing which province this is, and the answer says so
     if (!prov) {
@@ -641,17 +653,17 @@
       ? { status: 'unconfirmed', key: 'pack', why: `${PROVS.short(prov)} rules aren't available right now. ${Object.keys(D.packs).length ? 'Other provinces are unaffected.' : 'Open Shootable with signal to load them.'}` }
       : { status: 'unconfirmed', key: 'outside', why: PROVS.coverageLine() }] }));
     const [x, y] = pk.proj(q.lon, q.lat);
-    const rules = applicable(pk, tags, when, activity);
+    const rules = applicable(pk, tags, when, activity, plan);
     const checks = checkPoint(pk, x, y, rules);
     const buildings = buildingCheck(pk, q.lon, q.lat, x, y, rules, checks, Math.max(0, q.accuracy_m || 0));
-    const ageDays = ageOf(when, pk.built, 864e5);
+    const ageDays = ageOf(ageAt, pk.built, 864e5);
     if (!(ageDays <= pk.maxAgeDays)) checks.push({ status: 'unconfirmed', key: 'data_age', why: Number.isFinite(ageDays) ? `Rule data is ${Math.floor(ageDays)} days old. Update it with signal before relying on it.` : 'The rule data has no readable build date. Update it with signal before relying on it.', cite: { data_as_of: String(pk.built || '').slice(0, 10) || null } });
     // Live feeds (fire orders): a required feed that's missing or too old can't be assumed clear.
     for (const d of pk.liveDecl) {
       if (d.required === false) continue;
       const f = pk.feeds[d.id];
       if (!f) { checks.push({ status: 'unconfirmed', key: 'live', why: `${d.title} haven't been downloaded yet. Get signal once to check them.`, cite: { layer: d.id, data_as_of: null } }); continue; }
-      const h = ageOf(when, f.built, 36e5);
+      const h = ageOf(ageAt, f.built, 36e5);
       if (!(h <= f.maxAgeHours)) checks.push({ status: 'unconfirmed', key: 'live', why: Number.isFinite(h) ? `${d.title} were last updated ${h < 48 ? Math.floor(h) + ' hours' : Math.floor(h / 24) + ' days'} ago. Get signal to update them.` : `${d.title} have no readable update time. Get signal to update them.`, cite: { layer: d.id, data_as_of: String(f.built || '').slice(0, 10) || null } });
     }
 
@@ -667,6 +679,10 @@
     // GPS accuracy disclaimer on a clear answer (Milan, 2026-11-23): the ring only looks for Prohibited areas, so an area
     // that answers Not confirmed can still begin within the fix. Said, not applied: the state doesn't change.
     if (r > 0 && stateOf(checks) === 'clear') checks.push({ status: 'condition', key: 'gps_accuracy', why: `Your GPS position is accurate to about ${Math.round(r)} m. Within that distance this answer looks for prohibitions, not for areas still being checked. If a boundary on the map is close, move well clear of it or wait for a better fix under open sky.` });
+    // A plan is today's knowledge applied to another day: said on every plan, whatever the answer.
+    if (plan) checks.push({ status: 'condition', key: 'plan', why: pk.liveDecl.length
+      ? 'Planned ahead: seasonal and dated rules are for that day; fire orders are today\'s and can be added or lifted before then. Check again on the day, with signal.'
+      : 'Planned ahead: seasonal and dated rules are for that day. Rules can change before then. Check again on the day, with signal.' });
     const rulesChecked = rules.map(rl => rl.id);
     const layers = [...pk.layers.values()].map(L => ({ id: L.id, title: L.title, data_as_of: L.data_as_of, status: L.features ? (L.status || 'verified') : 'not_loaded' }));
     // the municipality or electoral area the spot is in (name and kind only), for the page's prompts; null when unknown
