@@ -16,7 +16,7 @@
 (function (root) {
   'use strict';
 
-  const ENGINE_VERSION = 'sh-0.5 (2026-11-28)';
+  const ENGINE_VERSION = 'sh-0.6 (2026-12-06)';
   const STATE = { prohibited: 'Prohibited', clear: 'No prohibition found', unconfirmed: 'Not confirmed' };
   const RING_POINTS = 8;
   const DEFAULT_MAX_AGE_DAYS = 30; // a pack older than this answers NOT CONFIRMED until it is updated
@@ -505,6 +505,11 @@
     return out;
   }
 
+  // "{distance}" in a summary (a within_m rule: an active wildfire) becomes how far the feature is from the spot
+  function distanceWords(d) {
+    if (!(d > 0)) return 'here';
+    return d < 950 ? `about ${Math.max(100, Math.round(d / 100) * 100)} m away` : `about ${d < 9500 ? Math.round(d / 1000 * 2) / 2 : Math.round(d / 1000)} km away`;
+  }
   // ---------- evaluation at one projected point ----------
   // rules: applicable(pk, tags, when, activity), worked out once per answer
   function checkPoint(pk, x, y, rules) {
@@ -519,14 +524,15 @@
       }
       if (!h.ok) continue;
       if (rule.status === 'stale') { checks.push({ status: 'unconfirmed', key: 'stale', why: 'The source changed and is being re-verified', cite: cite(rule, L) }); continue; }
+      let unm = false; // a prohibition this spot may fall under, kept Not confirmed by a condition no map shows
       let status = rule.effect === 'prohibited' ? 'prohibited' : rule.effect === 'unconfirmed' ? 'unconfirmed' : 'condition';
-      let why = rule.summary;
+      let why = rule.summary.includes('{distance}') ? rule.summary.replace('{distance}', distanceWords(h.d)) : rule.summary;
       if (status === 'prohibited') {
         const u = unmapped(pk, rule, x, y);
         if (u.some(v => v.resolved === 'clear')) continue; // a mapped condition shows the rule doesn't reach this spot
-        if (u.some(v => !v.resolved)) { status = 'unconfirmed'; why = `${rule.summary} ${u.filter(v => !v.resolved).map(v => v.why).join('; ')}.`; }
+        if (u.some(v => !v.resolved)) { status = 'unconfirmed'; unm = true; why = `${rule.summary} ${u.filter(v => !v.resolved).map(v => v.why).join('; ')}.`; }
       }
-      checks.push({ status, key: rule.kind, why, d: h.d, feature: h.feature ? (h.feature.name || h.feature.id) : null, exceptions: rule.exceptions || [], cite: cite(rule, L) });
+      checks.push({ status, key: rule.kind, ...(unm ? { unmapped: true } : {}), why, d: h.d, feature: h.feature ? (h.feature.name || h.feature.id) : null, exceptions: rule.exceptions || [], cite: cite(rule, L) });
     }
     // Layer health: required layers must be present, loaded and (where the point falls in a stale extent) re-verified.
     for (const L of pk.layers.values()) {
