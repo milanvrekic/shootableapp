@@ -768,6 +768,7 @@
     const covered = pts.every(([x, y]) => tiles.some(t => inBox(t.bbox, x, y, 0)));
     const dataIn = covered ? 'all' : pts.some(([x, y]) => tiles.some(t => inBox(t.bbox, x, y, 0))) ? 'part' : 'none'; // how much of the arc has downloaded tiles
     // the t-interval of segment A→B inside the wedge (local coords, origin at the shooter), then the nearest point in it
+    const segAt = [0, 0];
     const segIn = (ax, ay, bx, by) => {
       let t0 = 0, t1 = 1;
       const clip = (c0, c1) => { // keep c0 + (c1 - c0) t >= 0
@@ -781,7 +782,8 @@
       if (!clip(tanH * dot(ax, ay) + crs(ax, ay), tanH * dot(bx, by) + crs(bx, by))) return Infinity;
       const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
       let t = l2 ? -(ax * dx + ay * dy) / l2 : 0; t = Math.max(t0, Math.min(t1, t));
-      return Math.hypot(ax + t * dx, ay + t * dy);
+      segAt[0] = ax + t * dx; segAt[1] = ay + t * dy; // the nearest point itself, for the caller that keeps it
+      return Math.hypot(segAt[0], segAt[1]);
     };
     // A feature whose box lies wholly behind the shooter or wholly past one edge of the wedge can't be in it (each is a
     // half-plane, so a box with all four corners outside one is outside it): the same test segIn makes per segment, once.
@@ -803,16 +805,17 @@
       for (const f of nearby(L.features, sb[0], sb[1], sb[2], sb[3])) {
         if (f.bb[2] < sb[0] || f.bb[0] > sb[2] || f.bb[3] < sb[1] || f.bb[1] > sb[3]) continue;
         if (outsideWedge(f.bb)) continue;
-        let d = Infinity;
+        let d = Infinity, nx = 0, ny = 0;
         if (f.closed && !asLines && inBox(f.bb, ox, oy, 0) && inRings(f.parts, ox, oy)) d = 0;
         else for (const p of f.parts) {
           const n = p.length, last = f.closed ? n : n - 1;
           for (let i = 0; i < last; i++) { const a = p[i], c = p[(i + 1) % n];
             if ((a[0] < sx0 && c[0] < sx0) || (a[0] > sx1 && c[0] > sx1) || (a[1] < sy0 && c[1] < sy0) || (a[1] > sy1 && c[1] > sy1)) continue;
-            const v = segIn(a[0] - ox, a[1] - oy, c[0] - ox, c[1] - oy); if (v < d) d = v; }
-          if (p.length === 1) { const v = segIn(p[0][0] - ox, p[0][1] - oy, p[0][0] - ox, p[0][1] - oy); if (v < d) d = v; }
+            const v = segIn(a[0] - ox, a[1] - oy, c[0] - ox, c[1] - oy); if (v < d) { d = v; nx = segAt[0]; ny = segAt[1]; } }
+          if (p.length === 1) { const v = segIn(p[0][0] - ox, p[0][1] - oy, p[0][0] - ox, p[0][1] - oy); if (v < d) { d = v; nx = segAt[0]; ny = segAt[1]; } }
         }
-        if (d <= R) items.push({ role: L.downrange, layer: L.id, id: f.id, name: f.name || null, d: Math.round(d) });
+        // xy: the nearest point in the fan, projected metres from the shooter (field.js asks whether it's in view)
+        if (d <= R) items.push({ role: L.downrange, layer: L.id, id: f.id, name: f.name || null, d: Math.round(d), xy: [Math.round(nx), Math.round(ny)] });
       }
     }
     items.sort((a, b) => a.d - b.d);
