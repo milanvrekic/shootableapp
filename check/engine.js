@@ -540,7 +540,7 @@
         if (u.some(v => v.resolved === 'clear')) continue; // a mapped condition shows the rule doesn't reach this spot
         if (u.some(v => !v.resolved)) { status = 'unconfirmed'; unm = true; why = `${rule.summary} ${u.filter(v => !v.resolved).map(v => v.why).join('; ')}.`; }
       }
-      checks.push({ status, key: rule.kind, ...(unm ? { unmapped: true } : {}), why, d: h.d, feature: h.feature ? (h.feature.name || h.feature.id) : null, exceptions: rule.exceptions || [], cite: cite(rule, L) });
+      checks.push({ status, key: rule.kind, ...(unm ? { unmapped: true } : {}), ...(rule.conditions && rule.conditions.time_of_day ? { time_of_day: rule.conditions.time_of_day } : {}), why, d: h.d, feature: h.feature ? (h.feature.name || h.feature.id) : null, exceptions: rule.exceptions || [], cite: cite(rule, L) });
     }
     // Layer health: required layers must be present, loaded and (where the point falls in a stale extent) re-verified.
     for (const L of pk.layers.values()) {
