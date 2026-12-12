@@ -687,7 +687,7 @@
     const layers = [...pk.layers.values()].map(L => ({ id: L.id, title: L.title, data_as_of: L.data_as_of, status: L.features ? (L.status || 'verified') : 'not_loaded' }));
     // the municipality or electoral area the spot is in (name and kind only), for the page's prompts; null when unknown
     const JL = pk.layers.get('jurisdictions'), jf = JL && JL.features ? containing(JL.features, x, y) : null;
-    const jurisdiction = jf ? { name: jf.name || null, kind: jf.kind || null } : null;
+    const jurisdiction = jf ? { name: jf.name || null, kind: jf.kind || null, ...(jf.group ? { group: jf.group } : {}) } : null; // group: the regional district a municipality sits in (the spot's time zone is read from it)
     return finish(Object.assign(base, { checks, x, y, rulesChecked, layers, jurisdiction, buildings, pack: { version: pk.version, built: pk.built }, live: pk.feeds }));
   }
 
