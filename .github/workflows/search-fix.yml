@@ -25,6 +25,10 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          # main as it is now, not as it was when the fix was sent: fixes run one after another, and a fix that waited
+          # behind another must start from that one's merge (Dec 17 2026: Fishable #337 conflicted with #336 this way)
+          ref: main
       - name: Read the fix
         id: fix
         env:
