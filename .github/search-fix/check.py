@@ -18,6 +18,15 @@ def norm(s):
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", s or ""))).strip().lower()
 
 
+# CLAUDE.md: never "legal" in page copy (the place name "Town of Legal" aside). A drafted fix that uses the word anyway
+# is put on the page without it, so the approved words are compared without it too (Dec 17 2026: a title asking "where
+# can I legally shoot today?" failed this check four times because the page rightly left "legally" out).
+def want(s):
+    s = re.sub(r"\btown of legal\b", "\0", norm(s))
+    s = re.sub(r"\blegal(ly)?\b", " ", s).replace("\0", "town of legal")
+    return re.sub(r"\s+", " ", s).strip()
+
+
 def page_file(root, page):
     path = "/" + (page or "/").split("?")[0].split("#")[0].lstrip("/")
     if ".." in path.split("/"):
@@ -41,14 +50,14 @@ def check(root, fix):
     h1 = re.search(r"<h1[^>]*>(.*?)</h1>", doc, re.S | re.I)
     text = norm(doc)
     out = []
-    if fix.get("title") and norm(fix["title"]) not in norm(title.group(1) if title else ""):
+    if fix.get("title") and want(fix["title"]) not in norm(title.group(1) if title else ""):
         out.append(f"title is {norm(title.group(1)) if title else 'missing'!r}, want {fix['title']!r}")
-    if fix.get("description") and norm(fix["description"]) not in norm(desc.group(1) if desc else ""):
+    if fix.get("description") and want(fix["description"]) not in norm(desc.group(1) if desc else ""):
         out.append(f"meta description is {norm(desc.group(1)) if desc else 'missing'!r}, want {fix['description']!r}")
-    if fix.get("h1") and norm(fix["h1"]) not in norm(h1.group(1) if h1 else ""):
+    if fix.get("h1") and want(fix["h1"]) not in norm(h1.group(1) if h1 else ""):
         out.append(f"first heading is {norm(h1.group(1)) if h1 else 'missing'!r}, want {fix['h1']!r}")
     for q in fix.get("faq") or []:
-        if norm(q.get("q")) not in text:
+        if want(q.get("q")) not in text:
             out.append(f"FAQ question missing: {q.get('q')!r}")
     return out
 
