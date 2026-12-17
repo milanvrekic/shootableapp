@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Shootable: can I shoot here, right now?</title>
-<meta name="description" content="Tap a spot on Crown land in BC or Alberta and pick your firearm. Shootable tells you whether a rule we check bans shooting there today, names the rule, and shades the map around you.">
+<title>Shootable: where can I shoot today? PAL holders</title>
+<meta name="description" content="Shootable is an app for PAL holders. Tap a spot on Crown land in BC or Alberta, pick your firearm, and see if a rule we check bans shooting there today.">
 <meta property="og:title" content="Shootable: can I shoot here, right now?">
 <meta property="og:description" content="Closed areas, town bylaws, parks, reserves and fire orders, checked for the spot and firearm you pick. Every answer shows its source.">
 <meta property="og:url" content="https://getshootable.app/">
@@ -291,6 +291,8 @@ section{scroll-margin-top:12px}
 .priv ul{list-style:none;margin:0;padding:0;display:grid}
 .priv li{padding:16px 0;border-top:2px solid var(--ink)}
 .priv li b{display:block;font-size:18px}
+.priv li h3{font-family:inherit;font-weight:600;text-transform:none;letter-spacing:0;font-size:18px}
+.priv li h3+p{margin:0}
 
 /* the close: the sign-up form itself, on the page */
 .final{position:relative;color:#fff;background:var(--bark);overflow:hidden}
@@ -413,7 +415,7 @@ dialog.ea::backdrop{background:rgba(20,18,15,.72)}
 </div>
 <div class="wrap hero-body">
 <div class="hero-copy">
-<h1>Can I shoot here, right now?</h1>
+<h1>Shootable: can I shoot here, right now?</h1>
 <p class="lede">Put the crosshair on any spot in BC or Alberta and pick your firearm. Shootable checks closed areas, town bylaws, parks, reserves and today's fire orders, and gives you one answer with the rule behind it.</p>
 <div class="pin" aria-label="Example answer">
 <div class="verdict s-clear" id="exCard" aria-live="polite"><span class="demo-tag">Example</span><div class="badge" id="exBadge" aria-hidden="true"></div>
@@ -718,6 +720,22 @@ dialog.ea::backdrop{background:rgba(20,18,15,.72)}
 <li><b>Checks run on your phone</b>The rules are downloaded to the app, so the spot you check isn't sent anywhere to get an answer. With signal, only the map tiles load from a map server.</li>
 <li><b>Saved spots stay on your phone</b>They aren't uploaded, pooled with other people's or used to rank anything.</li>
 <li><b>No coordinates in analytics</b>We count how the app is used, never where.</li>
+</ul>
+</div>
+</section>
+
+<section id="questions" class="sec">
+<div class="wrap priv">
+<div class="head" style="margin:0">
+<span class="eyebrow">Questions</span>
+<h2>Shootable in short</h2>
+<p class="more" style="margin-top:14px">More answers on the <a href="faq/">FAQ</a> page.</p>
+</div>
+<ul>
+<li><h3>What is Shootable?</h3><p>Shootable is an app for PAL holders. You tap a spot on the map, pick your firearm, and it tells you whether a rule it checks bans shooting there today.</p></li>
+<li><h3>Where does Shootable work?</h3><p>It covers Crown land in BC and Alberta. The map shows the area it covers.</p></li>
+<li><h3>Does Shootable show which rule applies?</h3><p>Yes. If a rule it checks bans shooting at the spot, the app names that rule and shades the map around you.</p></li>
+<li><h3>Do I still need to check official sources?</h3><p>Shootable only knows the rules it checks. The app shows which rules those are, so confirm anything else with the land manager or the official source.</p></li>
 </ul>
 </div>
 </section>
