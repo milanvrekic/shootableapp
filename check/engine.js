@@ -655,13 +655,13 @@
     const [x, y] = pk.proj(q.lon, q.lat);
     const rules = applicable(pk, tags, when, activity, plan);
     const checks = checkPoint(pk, x, y, rules);
-    // Outside every local government of a province whose local governments cover all of it (the pack's jurisdictions
-    // layer says `wall_to_wall`): the spot is in the margin drawn round the province's outline, across the border into a
+    // Outside every feature of a jurisdictions layer that covers all of its province (the pack says `wall_to_wall`;
+    // land in no local government has features of its own, packlib.unclaimed): the spot is in the margin drawn round the province's outline, across the border into a
     // province or state Shootable doesn't cover (Lloydminster's Saskatchewan side answered No prohibition found, QA
     // 2026-12-17). Where another covered province's outline also holds the spot, that province answers for it.
     const JW = pk.layers.get('jurisdictions');
     if (JW && JW.wall_to_wall && JW.features && !containing(JW.features, x, y) && provincesAt(D, q.lon, q.lat).length <= 1)
-      checks.push({ status: 'unconfirmed', key: 'outside', why: `This spot is outside every ${PROVS.short(prov)} local government on Shootable's map, so it may be across the border. ${PROVS.coverageLine()}`, cite: { layer: 'jurisdictions', data_as_of: JW.data_as_of } });
+      checks.push({ status: 'unconfirmed', key: 'outside', why: `This spot is past the edge of ${PROVS.short(prov)} on Shootable's map, so it may be across the border. ${PROVS.coverageLine()}`, cite: { layer: 'jurisdictions', data_as_of: JW.data_as_of } });
     const buildings = buildingCheck(pk, q.lon, q.lat, x, y, rules, checks, Math.max(0, q.accuracy_m || 0));
     const ageDays = ageOf(ageAt, pk.built, 864e5);
     if (!(ageDays <= pk.maxAgeDays)) checks.push({ status: 'unconfirmed', key: 'data_age', why: Number.isFinite(ageDays) ? `Rule data is ${Math.floor(ageDays)} days old. Update it with signal before relying on it.` : 'The rule data has no readable build date. Update it with signal before relying on it.', cite: { data_as_of: String(pk.built || '').slice(0, 10) || null } });
