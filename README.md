@@ -18,10 +18,12 @@ Prohibited and amber only Not confirmed, as in the app; hazards in the diagrams 
 - `check/index.html`: the page a shared answer's link opens (`/check/#lat,lon,firearm`). It reads the spot from the
   fragment (never sent to the site), loads `check/engine.js` (a copy of `app/engine.js`: copy it again after every engine
   change; `scripts/web/test_check.py` checks) and the BC pack from the data bucket, and answers for today. `noindex`.
-- `shootableapp` is the published copy: edit here, then copy `web/` there.
+- `shootableapp` is the published copy: edit here only. Every merge to main that touches `web/` copies it there
+  (`.github/workflows/site-sync.yml`, needs the `SHOOTABLEAPP_TOKEN` secret) and Netlify deploys it. Don't edit shootableapp by hand.
 - Approve & publish on the 10ten Command dashboard (Growth → Suggested fixes) changes pages in `shootableapp` directly
   (its `.github/workflows/search-fix.yml`); `.github/workflows/search-fix-sync.yml` here opens a pull request that applies
-  each such fix to `web/` too. Merge those before the next copy, or the copy undoes the fix.
+  each such fix to `web/` too. Until it's merged, site-sync applies the fix again on top of each copy (and stops, pushing
+  nothing, if it no longer applies).
 
 ## App screens
 
