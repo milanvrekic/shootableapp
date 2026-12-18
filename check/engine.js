@@ -282,7 +282,7 @@
     const baseLayers = new Map();
     for (const L of pack.layers) baseLayers.set(L.id, prepareLayer(L));
     const pk = { province: pack.province, projection: pack.projection, built: pack.built, version: pack.version, maxAgeDays: pack.max_age_days || DEFAULT_MAX_AGE_DAYS,
-      proj, baseLayers, baseRules: pack.rules, liveDecl: pack.live || [], liveFeeds: new Map(), regions: new Map() };
+      zone: zoneOf(pack.province), proj, baseLayers, baseRules: pack.rules, liveDecl: pack.live || [], liveFeeds: new Map(), regions: new Map() };
     for (const f of feeds || []) acceptFeed(pk, f);
     applyLive(pk);
     return pk;
@@ -374,8 +374,22 @@
     t.add(proj === 'shot' ? 'shot' : 'single_projectile');
     return t;
   }
-  const mmdd = (d) => String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  // A rule's day (dated orders, seasonal closures) is the province's day, not the phone's: a phone on Ontario or Alberta
+  // time checking a BC spot at 11:30 pm would otherwise apply tomorrow's rules (Fishable had this bug, Dec 2026). zone:
+  // the province's IANA zone (registry `time.zone`, pk.zone); none, or a phone that doesn't know it, keeps the phone's day.
+  const DAY_FMT = new Map();
+  function dayParts(d, zone) {
+    if (zone) {
+      let f = DAY_FMT.get(zone);
+      if (f === undefined) { try { f = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }); } catch (e) { f = null; } DAY_FMT.set(zone, f); }
+      if (f) { const o = {}; for (const p of f.formatToParts(d)) o[p.type] = p.value; return [+o.year, +o.month, +o.day]; }
+    }
+    return [d.getFullYear(), d.getMonth() + 1, d.getDate()];
+  }
+  const pad2 = (n) => String(n).padStart(2, '0');
+  const mmdd = (d, zone) => { const p = dayParts(d, zone); return pad2(p[1]) + '-' + pad2(p[2]); };
+  const ymd = (d, zone) => { const p = dayParts(d, zone); return `${p[0]}-${pad2(p[1])}-${pad2(p[2])}`; };
+  const zoneOf = (prov) => { try { return (prov && PROVS && PROVS.timeZone && PROVS.timeZone(prov)) || null; } catch (e) { return null; } };
   function inWindow(md, from, to) { return from <= to ? md >= from && md <= to : md >= from || md <= to; }
 
   // ---------- rule matching ----------
@@ -446,12 +460,12 @@
   // orders), the live feeds' rules (fire orders) for now: an order in force today is assumed still in force then, and
   // one that starts later isn't published yet. The answer says both can change before the day.
   function applicable(pk, tags, when, activity, now) {
-    const day = ymd(when), md = mmdd(when), plan = now && ymd(now) !== day ? now : null;
+    const z = pk.zone, day = ymd(when, z), md = mmdd(when, z), plan = now && ymd(now, z) !== day ? now : null;
     let c = APPLICABLE.get(pk.rules); if (!c) { c = new Map(); APPLICABLE.set(pk.rules, c); }
-    const k = [...tags].sort().join(',') + '|' + day + '|' + activity + (plan ? '|now ' + ymd(plan) : '');
+    const k = [...tags].sort().join(',') + '|' + day + '|' + activity + (plan ? '|now ' + ymd(plan, z) : '');
     let out = c.get(k);
     if (!out) {
-      const nd = plan && ymd(plan), nmd = plan && mmdd(plan);
+      const nd = plan && ymd(plan, z), nmd = plan && mmdd(plan, z);
       out = pk.rules.filter(rule => plan && LIVE_RULES.has(rule) ? ruleApplies(rule, tags, plan, activity, nd, nmd) : ruleApplies(rule, tags, when, activity, day, md));
       if (c.size > 32) c.clear(); c.set(k, out);
     }
@@ -634,12 +648,12 @@
   // and the age of the data are taken as of now (see applicable), and the answer carries a `plan` condition saying so.
   function evaluate(D, q) {
     const when = q.when ? new Date(q.when) : new Date(), activity = q.activity || 'target_shooting', tags = firearmTags(q.firearm);
-    const now = q.now ? new Date(q.now) : null, plan = now && ymd(now) !== ymd(when) ? now : null, ageAt = plan || when;
     const here = q.province ? [q.province] : provincesAt(D, q.lon, q.lat);
     if (here.length > 1) return borderAnswer(D, q, here);
-    const prov = here[0] || null;
+    const prov = here[0] || null, z = zoneOf(prov);
+    const now = q.now ? new Date(q.now) : null, plan = now && ymd(now, z) !== ymd(when, z) ? now : null, ageAt = plan || when;
     const base = { engine: ENGINE_VERSION, at: when.toISOString(), lon: q.lon, lat: q.lat, province: prov };
-    if (plan) base.plan = { day: ymd(when), asOf: plan.toISOString() };
+    if (plan) base.plan = { day: ymd(when, z), asOf: plan.toISOString() };
     // no outline for a covered province whose box holds the spot (the outlines file didn't load): that isn't "outside",
     // it's not knowing which province this is, and the answer says so
     if (!prov) {
