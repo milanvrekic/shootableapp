@@ -84,7 +84,8 @@ jobs:
             `python3 .github/search-fix/check.py ${{ env.PUBLISH }} ${{ runner.temp }}/fix.json`; fix your change until it
             passes. Do not commit, push or open a pull request: the workflow does that.
           claude_args: |
-            --max-turns 60
+            --model claude-sonnet-5-5
+            --max-turns 40
             --permission-mode default
             --allowedTools "Read,Edit,Write,Glob,Grep,Bash(python3:*),Bash(node:*),Bash(git diff:*),Bash(git status:*),Bash(ls:*),Bash(cat:*)"
       - name: Keep only the source change
