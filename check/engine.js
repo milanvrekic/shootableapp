@@ -566,7 +566,12 @@
     const J = pk.layers.get('jurisdictions');
     if (J && J.features) {
       const j = containing(J.features, x, y);
-      if (j && j.coverage !== 'verified') checks.push({ status: 'unconfirmed', key: 'bylaw_coverage', feature: j.name, cite: { layer: 'jurisdictions', data_as_of: J.data_as_of },
+      // the seam: what lies under every local government (packlib.unclaimed), so a spot in the few-metre gap that two
+      // outlines simplified one by one leave between them (bug review 2026-12-18: clear between Richmond and Vancouver,
+      // "across the border" in Calgary) is Not confirmed, and says why, instead of borrowing no one's bylaws
+      if (j && j.kind === 'seam') checks.push({ status: 'unconfirmed', key: 'seam', cite: { layer: 'jurisdictions', data_as_of: J.data_as_of },
+        why: 'This spot is on the line between two local governments on Shootable\'s map, where the outlines are only good to a few metres. Check a spot a few metres to either side for that side\'s answer.' });
+      else if (j && j.coverage !== 'verified') checks.push({ status: 'unconfirmed', key: 'bylaw_coverage', feature: j.name, cite: { layer: 'jurisdictions', data_as_of: J.data_as_of },
         why: j.coverage === 'map_pending' ? `${j.name}'s bylaw sets where shooting is allowed on a map that isn't in Shootable yet`
           : j.coverage === 'stale' ? `${j.name}'s bylaw changed since it was checked and is being re-verified` : `Local bylaws for ${j.name} aren't verified yet` });
     }
