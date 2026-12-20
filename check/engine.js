@@ -568,9 +568,10 @@
       const j = containing(J.features, x, y);
       // the seam: what lies under every local government (packlib.unclaimed), so a spot in the few-metre gap that two
       // outlines simplified one by one leave between them (bug review 2026-12-18: clear between Richmond and Vancouver,
-      // "across the border" in Calgary) is Not confirmed, and says why, instead of borrowing no one's bylaws
+      // "across the border" in Calgary) is Not confirmed, and says why, instead of borrowing no one's bylaws. It also lies
+      // under water and ground no outline holds (BC: Barkley Sound, some lakes; bug pass 2026-12-19), so the words cover both
       if (j && j.kind === 'seam') checks.push({ status: 'unconfirmed', key: 'seam', cite: { layer: 'jurisdictions', data_as_of: J.data_as_of },
-        why: 'This spot is on the line between two local governments on Shootable\'s map, where the outlines are only good to a few metres. Check a spot a few metres to either side for that side\'s answer.' });
+        why: 'No local government\'s outline on Shootable\'s map holds this spot. Most often it is on the line between two local governments, where the outlines are only good to a few metres: check a spot a few metres to either side for that side\'s answer. Out on water or ground the outlines leave out, ask the nearest local government.' });
       else if (j && j.coverage !== 'verified') checks.push({ status: 'unconfirmed', key: 'bylaw_coverage', feature: j.name, cite: { layer: 'jurisdictions', data_as_of: J.data_as_of },
         why: j.coverage === 'map_pending' ? `${j.name}'s bylaw sets where shooting is allowed on a map that isn't in Shootable yet`
           : j.coverage === 'stale' ? `${j.name}'s bylaw changed since it was checked and is being re-verified` : `Local bylaws for ${j.name} aren't verified yet` });
@@ -889,6 +890,6 @@
     return 'clear';
   }
 
-  const api = { ENGINE_VERSION, STATE, ruleApplies, applicable, stateAt, _stateFull: (pk, x, y, rules) => stateOf(checkPoint(pk, x, y, rules)), _stateScan: stateScan, prepare, setLive, addRegion, removeRegion, downrange, dangerDistance, evaluate, provinceAt, provincesAt, coverageMask, firearmTags, project: (code, lon, lat) => { const f = projFor(code); if (!f) throw new Error(`Unknown projection ${code}`); return f(lon, lat); }, addPack, removePack, provinces: PROVS, decodeRing, encodeRing, inRings, distToParts, byIds };
+  const api = { ENGINE_VERSION, STATE, ruleApplies, applicable, stateAt, _stateFull: (pk, x, y, rules) => stateOf(checkPoint(pk, x, y, rules)), _stateScan: stateScan, prepare, setLive, addRegion, removeRegion, downrange, dangerDistance, evaluate, provinceAt, provincesAt, coverageMask, firearmTags, project: (code, lon, lat) => { const f = projFor(code); if (!f) throw new Error(`Unknown projection ${code}`); return f(lon, lat); }, addPack, removePack, provinces: PROVS, dayOf: ymd, decodeRing, encodeRing, inRings, distToParts, byIds };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Shootable = api;
 })(typeof self !== 'undefined' ? self : this);
