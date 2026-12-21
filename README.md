@@ -11,8 +11,9 @@ Prohibited and amber only Not confirmed, as in the app; hazards in the diagrams 
 - `img/app-*.webp`: real screens from the app (see below). `img/contours.svg`: BC TRIM contours (40 m), built with
   `pipeline/bc/draft_lib.py`. `img/map-merritt.svg`: the old hero's map, no longer used on the page.
 - `fonts/`: copied from Huntable (OFL).
-- Store buttons carry `data-get` and link to Google Play (live Dec 21, 2026) with `referrer=utm_source=getshootable.app`.
-  On an iPhone or iPad the script points them at the App Store (`ct=getshootable.app`). The early-access form is gone: both
+- The opening and the close show both stores' buttons (`data-store`, links with `referrer=utm_source=getshootable.app` and
+  `ct=getshootable.app`); a phone keeps only its own. Every other button (`data-get`) goes to the close on a computer and
+  straight to the phone's own store on a phone. The early-access form is gone: both
   stores are live.
 - Never write "legal" in page copy (CLAUDE.md). Invented examples (downrange, lanes, alerts) are labelled as such and
   name no real places.
@@ -49,6 +50,8 @@ When the pack changes: re-check the Merritt spot (Safety section) with the engin
 screens, and update the "BC rules of" dates and the numbers in **What every answer checks** (closed areas mapped and
 checked, municipalities and electoral areas verified; counts from `pack.json`: `closed_areas` features, and
 `jurisdictions` by `kind` and `coverage`). The FAQ's "Why does it say Not confirmed so often?" quotes the same numbers.
+The "9 in 10" lines on both pages are the roads sample of `node scripts/launch_check.js <data dir> <ID>` (Prohibited plus
+No prohibition found; Dec 21, 2026: BC 94.4%, Alberta 87.5%).
 
 ## Hero example card
 

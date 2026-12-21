@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Shootable: where can I shoot today? PAL holders</title>
-<meta name="description" content="Shootable is an app for PAL holders. Tap any spot in BC or Alberta, pick your firearm, and see if a rule we check bans shooting there today.">
+<title>Shootable: can I shoot here? BC &amp; Alberta Crown land map</title>
+<meta name="description" content="Target shooting on Crown land? Tap any spot in BC or Alberta, pick your firearm, and see if a rule we check bans shooting there today. Free for every spot.">
 <meta property="og:title" content="Shootable: can I shoot here, right now?">
 <meta property="og:description" content="Closed areas, town bylaws, parks, reserves and fire orders, checked for the spot and firearm you pick. Every answer shows its source.">
 <meta property="og:url" content="https://getshootable.app/">
@@ -78,7 +78,7 @@ p{margin:0;text-wrap:pretty}
 .hero-copy>*{grid-column:1}
 .hero-copy>*+*{margin-top:24px}
 .hero-copy>.pin{grid-column:2;grid-row:1/span 5;margin-top:0;align-self:center}
-.hero h1{font-size:clamp(50px,7vw,96px);line-height:.88}
+.hero h1{font-size:clamp(50px,6.6vw,86px);line-height:.88}
 .hero .kicker{font-family:'Khand',sans-serif;font-weight:700;font-size:18px;letter-spacing:.08em;text-transform:uppercase;color:var(--brand);margin-bottom:-8px}
 .hero .lede{font-size:21px;line-height:1.5;color:var(--soft);max-width:540px}
 .hero .fine{font-size:15px;color:var(--dim);max-width:520px}
@@ -175,6 +175,12 @@ section{scroll-margin-top:12px}
 .cov .today{font-size:16.5px;display:flex;gap:12px;align-items:flex-start}
 .cov .today strong{font-family:'Khand',sans-serif;font-size:34px;line-height:.9;flex:none;width:2.6em;font-variant-numeric:tabular-nums}
 .cov .today small{display:block;color:var(--muted);font-size:15px}
+.covsum{font-size:17.5px;max-width:780px}
+.covmore summary{cursor:pointer;font-weight:600;color:var(--brand-ink);min-height:44px;display:flex;align-items:center;gap:8px;width:max-content}
+.covmore summary::-webkit-details-marker{display:none}
+.covmore summary::before{content:'+';font-size:22px;line-height:1;width:14px}
+.covmore[open] summary::before{content:'−'}
+.covmore .cov{margin-top:8px}
 .arms{display:flex;flex-wrap:wrap;gap:8px;margin-top:32px}
 .arms{align-items:baseline}
 .arms b{font-size:16px;margin-right:6px}
@@ -299,6 +305,7 @@ section{scroll-margin-top:12px}
 .final{position:relative;color:#fff;background:var(--bark);overflow:hidden}
 .final .topo{opacity:.6}
 .final .say .btn.primary{color:var(--bark)}
+.final .say .btn.ghost:hover{color:var(--brand)}
 .final::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(20,18,15,.96) 0%,rgba(20,18,15,.7) 60%,rgba(20,18,15,.35) 100%)}
 .final .wrap{position:relative;z-index:2;padding-top:112px;padding-bottom:96px;display:grid;gap:56px}
 .final h2{font-size:clamp(48px,6.4vw,84px);line-height:.9}
@@ -347,10 +354,9 @@ footer{background:var(--bark);color:var(--soft)}
 .nav{gap:10px;padding:14px 0}
 .mark{font-size:26px}
 .hero-body{padding-top:8px}
-.hero h1{font-size:48px}
+.hero h1{font-size:min(48px,13.4vw)}
 .hero .kicker{font-size:15px;letter-spacing:.06em;line-height:1.3}
 .hero .lede{font-size:18px}
-.hero .ghost{display:none}
 .hero::before{background:linear-gradient(0deg,rgba(20,18,15,.9) 0%,rgba(20,18,15,.75) 60%,rgba(20,18,15,.5) 100%)}
 .hero-body{padding-bottom:48px}
 .hero-copy>*+*{margin-top:18px}
@@ -386,14 +392,18 @@ footer{background:var(--bark);color:var(--soft)}
 <div class="wrap">
 <div class="nav">
 <a class="mark" href="#top" aria-label="Shootable, back to top"><svg aria-hidden="true"><use href="#logo"/></svg>Shootable</a>
-<nav class="links" aria-label="Main"><a href="#answers">How it answers</a><a href="#map">The map</a><a href="#checks">What it checks</a><a href="#safety">Safety</a><a href="#pro">Pro</a><a href="faq/">Questions</a><a class="btn primary sm" href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app" data-get>Get the app</a></nav>
-<details class="menu"><summary><span class="when-closed">Menu</span><span class="when-open">Close</span></summary><nav aria-label="Sections"><a href="#answers">How it answers</a><a href="#map">The map</a><a href="#checks">What it checks</a><a href="#safety">Safety</a><a href="#downrange">Downrange</a><a href="#lanes">Lanes</a><a href="#pro">Pro</a><a href="faq/">Questions</a></nav></details>
+<nav class="links" aria-label="Main"><a href="#answers">How it answers</a><a href="#map">The map</a><a href="#checks">What it checks</a><a href="#safety">Safety</a><a href="#pro">Pro</a><a href="faq/">FAQ</a><a class="btn primary sm" href="#join" data-get>Get the app</a></nav>
+<details class="menu"><summary><span class="when-closed">Menu</span><span class="when-open">Close</span></summary><nav aria-label="Sections"><a href="#answers">How it answers</a><a href="#map">The map</a><a href="#checks">What it checks</a><a href="#safety">Safety</a><a href="#downrange">Downrange</a><a href="#lanes">Lanes</a><a href="#pro">Pro</a><a href="faq/">FAQ</a></nav></details>
 </div>
 </div>
 <div class="wrap hero-body">
 <div class="hero-copy">
-<h1>Shootable: can I shoot here, right now?</h1>
-<p class="lede">Tap any spot in BC or Alberta and pick your firearm. Shootable checks closed areas, town bylaws, parks, reserves and today's fire orders, and gives you one answer with the rule behind it.</p>
+<h1>Can I shoot here, right now?</h1>
+<p class="lede">Target shooting on Crown land in BC or Alberta? Tap your spot and pick your firearm. Shootable checks closed areas, town bylaws, parks, reserves and today's fire orders, then gives you one answer and the rule behind it.</p>
+<div class="ctas">
+<a class="btn primary" href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app" data-store="play">Get it on Google Play</a>
+<a class="btn ghost" href="https://apps.apple.com/app/shootable-crown-land-map/id6842218601?ct=getshootable.app" data-store="ios">Download on the App Store</a>
+</div>
 <div class="pin" aria-label="Example answer">
 <div class="verdict s-clear" id="exCard" aria-live="polite"><span class="demo-tag">Example</span><div class="badge" id="exBadge" aria-hidden="true"></div>
 <div><div class="word" id="exWord">No prohibition found</div><div class="why" id="exWhy">No rule Shootable checks bans a rifle here today. Stay 100 m from any dwelling, and off the highway's road allowance.</div><div class="where"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6Z"/><path d="M9 12h7M9 16h5"/></svg><span id="exWhere">Crown land south of Merritt · rules that apply everywhere</span></div></div></div>
@@ -401,11 +411,7 @@ footer{background:var(--bark);color:var(--soft)}
 <div class="row" role="group" aria-label="Example firearm"><span>Firearm</span><div class="opts"><button type="button" data-arm="rifle" aria-pressed="true">Rifle</button><button type="button" data-arm="shot" aria-pressed="false">Shotgun with shot</button></div></div>
 <p class="cap">Tap a spot and a firearm. These are example answers: yours depends on your exact spot, firearm and date.</p>
 </div>
-<div class="ctas">
-<a class="btn primary" href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app" data-get>Get it on Google Play</a>
-<a class="btn ghost" href="#answers">See how it answers</a>
-</div>
-<p class="fine">Free on <a href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app" style="color:inherit">Google Play</a> and the <a href="https://apps.apple.com/app/shootable-crown-land-map/id6842218601?ct=getshootable.app" style="color:inherit">App Store</a>. BC and Alberta, Ontario next. Checking a spot is always free; <a href="#pro" style="color:inherit">Pro</a> adds offline maps, downrange checks and alerts.</p>
+<p class="fine">Free on Android and iPhone. BC and Alberta, Ontario next. Checking a spot is always free; <a href="#pro" style="color:inherit">Pro</a> adds offline maps, downrange checks and alerts.</p>
 </div>
 </div>
 </header>
@@ -413,7 +419,7 @@ footer{background:var(--bark);color:var(--soft)}
 <div class="band">
 <div class="wrap"><ul>
 <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span><b>Any spot in BC or Alberta.</b> Tap the map, or search a town, lake, park or GPS coordinates, UTM included.</span></li>
-<li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span><b>Built for target shooting.</b> Rules that hunters are exempt from still count here.</span></li>
+<li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span><b>Built by sport shooters, for sport shooters.</b> Rules that hunters are exempt from still count here.</span></li>
 <li><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6Z"/><path d="M9 12h7M9 16h5"/></svg><span><b>Shows its work.</b> Every answer names the regulation or bylaw and the date of the rules on your phone.</span></li>
 </ul>
 
@@ -430,10 +436,25 @@ footer{background:var(--bark);color:var(--soft)}
 <div class="states">
 <div class="state s-no"><h3>Prohibited</h3><p>A regulation or bylaw bans discharging your firearm at this spot today. The answer names it and the section.</p><p class="eg">Inside Vancouver, any rifle: City of Vancouver By-law 2280.</p></div>
 <div class="state s-clear"><h3>No prohibition found</h3><p>None of the rules Shootable checks bans it here. It isn't a permit: you still choose a safe backstop and stay clear of people and buildings.</p><p class="eg">Comes with the rules that apply everywhere, like 100 m from any dwelling.</p></div>
-<div class="state s-unsure"><h3>Not confirmed</h3><p>Something here can't be settled from the data yet: a boundary that isn't checked yet, or a bylaw that isn't verified yet. Shootable won't guess.</p><p class="eg">Says exactly what's missing, and who to ask.</p></div>
+<div class="state s-unsure"><h3>Not confirmed</h3><p>We haven't finished checking a boundary or bylaw here, so Shootable won't guess.</p><p class="eg">Says exactly what's missing, and who to ask.</p></div>
 </div>
-<p class="note"><strong>No prohibition found isn't a permit.</strong> When a source changes and hasn't been checked again, the answer drops to Not confirmed until it is.</p>
-<div class="cta-row"><a class="btn dark" href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app" data-get data-ask>Get it on Google Play</a><p>Free on Android and on <a href="https://apps.apple.com/app/shootable-crown-land-map/id6842218601?ct=getshootable.app">iPhone</a>.</p></div>
+<p class="note">When a source changes and hasn't been checked again, the answer drops to Not confirmed until it is.</p>
+<div class="cta-row"><a class="btn dark" href="#join" data-get data-ask>Get the app</a><p>Free on Android and iPhone.</p></div>
+</div>
+</section>
+
+<section id="field" class="sec">
+<div class="wrap">
+<div class="head">
+<span class="eyebrow">Why it's different</span>
+<h2>Open for hunting isn't open for target shooting</h2>
+<p>Most shooting rules in BC and Alberta were written with hunters in mind, and many of them exempt a licensed hunter. A target shooter on the same spot gets no exemption.</p>
+</div>
+<ul class="vs3">
+<li><i>Fraser Valley</i><b>No shooting within 400 m of many roads</b><span>The Closed Areas Regulation closes road corridors to recreational shooting. Shootable shades them on the map.</span></li>
+<li><i>Town bylaws</i><b>A hunting season doesn't open a town</b><span>Many towns ban discharge everywhere, or allow it only in mapped zones while hunting. Shootable reads the bylaw and its map.</span></li>
+<li><i>Shot only</i><b>Your firearm changes the answer</b><span>Some areas allow shotguns with shot but no rifles or slugs. Air guns and bows count as firearms in some bylaws and not in others.</span></li>
+</ul>
 </div>
 </section>
 
@@ -468,33 +489,21 @@ footer{background:var(--bark);color:var(--soft)}
 </div>
 </section>
 
-<section id="field" class="sec">
-<div class="wrap">
-<div class="head">
-<span class="eyebrow">Why it's different</span>
-<h2>Open for hunting isn't open for target shooting</h2>
-<p>Most shooting rules in BC and Alberta were written with hunters in mind, and many of them exempt a licensed hunter. A target shooter on the same spot gets no exemption.</p>
-</div>
-<ul class="vs3">
-<li><i>Fraser Valley</i><b>No shooting within 400 m of many roads</b><span>The Closed Areas Regulation closes road corridors to recreational shooting. Shootable shades them on the map.</span></li>
-<li><i>Town bylaws</i><b>A hunting season doesn't open a town</b><span>Many towns ban discharge everywhere, or allow it only in mapped zones while hunting. Shootable reads the bylaw and its map.</span></li>
-<li><i>Shot only</i><b>Your firearm changes the answer</b><span>Some areas allow shotguns with shot but no rifles or slugs. Air guns and bows count as firearms in some bylaws and not in others.</span></li>
-</ul>
-</div>
-</section>
-
 <section id="checks" class="sec covsec">
 <div class="wrap">
 <div class="head">
 <span class="eyebrow">Coverage</span>
-<h2>What every answer checks, and how far we've got</h2>
-<p>A source counts only after it has been checked against the original text: an area is mapped and checked against its legal description, a bylaw is read and verified against its own text. These are the numbers in the app today, province by province. Each area or bylaw we finish turns Not confirmed into a firm answer, and your phone gets it with the next update.</p>
+<h2>What every answer checks</h2>
+<p>Every rule is read against its original text before it counts. Where we haven't finished, the answer says Not confirmed instead of guessing. Along forest and resource roads, more than 9 in 10 spots in BC and nearly 9 in 10 in Alberta get a firm answer for a rifle.</p>
+<p>Each area or bylaw we finish reaches your phone with the next update.</p>
 </div>
 <h3 class="covprov">British Columbia</h3>
-<p class="covnote">From the BC rules of Nov 8, 2026.</p>
+<p class="covnote">From the BC rules of Dec 21, 2026.</p>
+<p class="covsum">Checked: 109 of 161 municipalities, all 159 rural electoral areas, 864 provincial parks, and fire orders every 2 hours in fire season. Still in progress: the closed areas, with 42 of 220 mapped exactly.</p>
+<details class="covmore"><summary>See every BC source</summary>
 <ul class="cov">
-<li><div><b>Closed areas</b><span class="what">All 220 areas in BC's Closed Areas Regulation (B.C. Reg. 76/84) that restrict shooting: no-shooting areas, shot-only areas, seasonal closures and specified Crown land.</span></div><div class="today"><strong>37</strong><span>of 220 areas mapped and checked<small>For most of the rest we've drawn the area each one could cover. Answers say Not confirmed only inside it.</small></span></div></li>
-<li><div><b>Town bylaws</b><span class="what">The discharge bylaw of every municipality in BC, read against its source.</span></div><div class="today"><strong>60</strong><span>of 160 municipalities verified<small>14 more are verified but wait on their zone maps.</small></span></div></li>
+<li><div><b>Closed areas</b><span class="what">All 220 areas in BC's Closed Areas Regulation (B.C. Reg. 76/84) that restrict shooting: no-shooting areas, shot-only areas, seasonal closures and specified Crown land.</span></div><div class="today"><strong>42</strong><span>of 220 areas mapped and checked<small>For most of the rest we've drawn the area each one could cover. Answers say Not confirmed only inside it.</small></span></div></li>
+<li><div><b>Town bylaws</b><span class="what">The discharge bylaw of every municipality in BC, read against its source.</span></div><div class="today"><strong>109</strong><span>of 161 municipalities verified<small>20 more are verified but wait on their zone maps.</small></span></div></li>
 <li><div><b>Regional districts</b><span class="what">Discharge bylaws for electoral areas, and regional parks whose bylaws ban discharge.</span></div><div class="today"><strong>159</strong><span>of 159 electoral areas verified<small>Most have no discharge bylaw of their own, so provincial rules apply.</small></span></div></li>
 <li><div><b>Provincial parks</b><span class="what">BC's parks regulation bans discharge in parks, conservancies and recreation areas, except hunting in season.</span></div><div class="today"><strong>864</strong><span>parks, all mapped<small>Ecological reserves and protected areas answer Not confirmed.</small></span></div></li>
 <li><div><b>Recreation sites</b><span class="what">Firing on or into the developed part of a site isn't allowed, and that part isn't mapped.</span></div><div class="today"><strong>2,334</strong><span>sites, all mapped<small>Inside a site, the answer is Not confirmed.</small></span></div></li>
@@ -502,19 +511,23 @@ footer{background:var(--bark);color:var(--soft)}
 <li><div><b>Fire and evacuation orders</b><span class="what">BC Wildfire Service area restrictions and evacuation orders close the area. Fire bans are listed on the answer, exploding targets included.</span></div><div class="today"><strong>2 h</strong><span>refresh in fire season<small>An answer without a recent copy says Not confirmed.</small></span></div></li>
 <li><div><b>Rules that apply everywhere</b><span class="what">More than 100 m from any dwelling, school, church or occupied farm building, and never from a highway's road allowance.</span></div><div class="today"><strong>100 m</strong><span>and the road allowance, on every answer<small>Including No prohibition found.</small></span></div></li>
 </ul>
+</details>
 <h3 class="covprov">Alberta</h3>
-<p class="covnote">From the Alberta rules of Dec 4, 2026.</p>
+<p class="covnote">From the Alberta rules of Dec 20, 2026.</p>
+<p class="covsum">Checked: 305 provincial parks, recreation areas and wildland parks, 64 public land recreation areas, and fire orders every 2 hours in fire season. Still in progress: municipal bylaws, with 82 of 346 local governments verified.</p>
+<details class="covmore"><summary>See every Alberta source</summary>
 <ul class="cov">
 <li><div><b>Parks and protected areas</b><span class="what">Alberta's parks regulation bans discharging firearms, air guns and bows in provincial parks, recreation areas and wildland parks without a park permit; its hunting exceptions cover hunting only. National parks ban it outside a park's rifle range.</span></div><div class="today"><strong>305</strong><span>provincial parks, recreation areas and wildland parks, all mapped<small>Plus 4 national parks. The 159 ecological reserves, natural areas, wilderness areas and heritage rangelands, and Wood Buffalo, answer Not confirmed.</small></span></div></li>
 <li><div><b>Public land</b><span class="what">Public land recreation areas and the 400 m either side of provincial trails are closed to shooting. Some public land use zones add firearm restriction areas.</span></div><div class="today"><strong>64</strong><span>recreation areas, all mapped, and every provincial trail<small>The firearm restriction areas in the Ghost and McLean Creek public land use zones are mapped and checked. Where the province publishes no map, the area answers Not confirmed.</small></span></div></li>
 <li><div><b>Wildlife Regulation areas</b><span class="what">Corridor and game bird sanctuaries, seasonal sanctuaries, wildlife control areas and lure sites, drawn from the survey descriptions in the Regulation (Alta. Reg. 143/97).</span></div><div class="today"><strong>25</strong><span>of 57 drawn areas checked<small>The rest answer Not confirmed inside the drawing until a person has checked it against the text.</small></span></div></li>
-<li><div><b>Municipal bylaws</b><span class="what">The discharge bylaw of each city, town, village, county and municipal district, read against its own text: town-wide bans, hamlet bans drawn from Alberta's hamlet outlines, and places whose full bylaw list has none.</span></div><div class="today"><strong>74</strong><span>of 346 local governments verified<small>The rest answer Not confirmed until their bylaws are read.</small></span></div></li>
+<li><div><b>Municipal bylaws</b><span class="what">The discharge bylaw of each city, town, village, county and municipal district, read against its own text: town-wide bans, hamlet bans drawn from Alberta's hamlet outlines, and places whose full bylaw list has none.</span></div><div class="today"><strong>82</strong><span>of 346 local governments verified<small>The rest answer Not confirmed until their bylaws are read.</small></span></div></li>
 <li><div><b>Reserves and Métis settlements</b><span class="what">The Nation's or the settlement's own rules apply on its land.</span></div><div class="today"><strong>163</strong><span>reserves and settlements, all mapped<small>Not confirmed, with a note to contact the Nation or settlement.</small></span></div></li>
 <li><div><b>Fire orders and closures</b><span class="what">Alberta Wildfire's forest area closures close the area. Fire bans and restrictions are listed on the answer.</span></div><div class="today"><strong>2 h</strong><span>refresh in fire season<small>An answer without a recent copy says Not confirmed.</small></span></div></li>
 <li><div><b>Rules that apply everywhere</b><span class="what">The Wildlife Act's distances and limits, on every answer: occupied buildings, roads, night, and the occupant's consent on private land.</span></div><div class="today"><strong>183 m</strong><span>(200 yards) from an occupied building without permission<small>Including No prohibition found.</small></span></div></li>
 </ul>
-<div class="arms" aria-label="Firearms you can pick"><b>Pick your firearm:</b><span>Rifle</span><span>Shotgun with shot</span><span>Shotgun with slugs</span><span>Handgun</span><span>Muzzleloader</span><span>Air gun, low power</span><span>Air gun, high power</span><span>Bow or crossbow</span></div>
-<p class="note">Restricted and prohibited firearms get their own answer anywhere outside an approved range: Prohibited, with the reason.</p>
+</details>
+<div class="arms" aria-label="Firearms you can pick"><b>Pick your firearm:</b><span>Rifle</span><span>Shotgun with shot</span><span>Shotgun with slugs</span><span>Muzzleloader</span><span>Air gun, low power</span><span>Air gun, high power</span><span>Bow or crossbow</span></div>
+<p class="note">Restricted and prohibited firearms aren't in the list. They may only be fired at an approved range.</p>
 </div>
 </section>
 
@@ -530,13 +543,13 @@ footer{background:var(--bark);color:var(--soft)}
 <div>
 <div class="head">
 <span class="eyebrow">Safety</span>
-<h2>Safety comes with every answer</h2>
+<h2>Know more than the rule</h2>
 <p>Knowing whether a rule bans shooting is half of it. Shootable puts the rest on the same screen, and says Not confirmed instead of guessing.</p>
 </div>
 <ul class="vs3">
 <li><i>Every answer</i><b>Checked around your GPS accuracy</b><span>Near a boundary, Shootable checks a ring as wide as your GPS error. If any part of it falls where shooting is prohibited, the answer is Not confirmed, not a guess about which side you're on.</span></li>
 <li><i><span class="pro-tag">Pro</span>Line of fire</i><b>What's in your line of fire</b><span>The downrange check lists mapped buildings, roads, trails and property lines out to your cartridge's danger distance. <a href="#downrange">See how it works</a>.</span></li>
-<li><i><span class="pro-tag">Pro</span>Conditions</i><b>Daylight, wind and fire danger</b><span>The day's light, wind, lightning and fire danger for the spot, so you know before you drive out.</span></li>
+<li><i>Conditions</i><b>Daylight, fire bans and wildfires</b><span>Daylight for the day you plan, plus the fire bans and nearby wildfires on the answer, and fire danger in BC. All free. Pro adds the wind, hour by hour.</span></li>
 </ul>
 <p class="basics"><b>The basics still come first.</b> ACTS and PROVE from your firearms safety course, a safe backstop, a clear line of fire, and no shooting toward anything you can't see past.</p>
 </div>
@@ -599,7 +612,7 @@ footer{background:var(--bark);color:var(--soft)}
 <div class="head">
 <span class="eyebrow"><span class="pro-tag">Pro</span>Lane finder</span>
 <h2>Find a lane, not just a spot</h2>
-<p>Past 300 m the question changes from "can I shoot here?" to "where can I shoot from here?". The lane finder works outward from the spot you're standing on and shows the bearings worth walking.</p>
+<p>Past 300 m the question changes from "can I shoot here?" to "where can I shoot from here?". The lane finder works outward from the spot you're standing on and shows the bearings worth walking. Your first 3 lane checks are free.</p>
 </div>
 <div class="lane-media">
 <div class="lane-map">
@@ -659,8 +672,8 @@ footer{background:var(--bark);color:var(--soft)}
 <div class="wrap">
 <div class="pro-head">
 <span class="eyebrow">Shootable Pro</span>
-<h2>Pro: works with no signal, and checks what's downrange</h2>
-<p>The answer is always free, and so is anything that changes it. Pro is for the trip: it keeps working in the hills, watches your spots after you leave, and checks what's past your target. From about CA$2.50 a month, billed yearly.</p>
+<h2>Take the answer past cell range</h2>
+<p>The answer is always free, and so is anything that changes it. Pro is for the trip: it keeps working in the hills, watches your spots after you leave, and checks what's past your target. From about CA$2.08 a month, billed yearly.</p>
 </div>
 <div class="pro-top">
 <ul class="gains">
@@ -668,7 +681,7 @@ footer{background:var(--bark);color:var(--soft)}
 <li><span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><b>Know what's downrange</b><span>Buildings, roads, trails and property lines in your line of fire, out to your cartridge's danger distance. For longer shots, the lane finder shows bearings with line of sight, a rising backstop and nothing mapped in the fan. <a href="#downrange">How it works</a></span></li>
 <li><span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><b>Hear when the answer changes</b><span>Fire orders, closed-area amendments and bylaw changes near your saved spots. Save as many as you like; they're re-checked with every update and never leave your phone.</span></li>
 <li><span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20 9 4h6l6 16"/><path d="M12 6v2M12 11v2M12 16v2"/></svg></span><b>Get there on forest roads</b><span>Plan a road or a whole area before you drive out, then follow directions by road name with km boards from the road record and the radio channel from the district's channel map. The channel posted at the road always governs.</span></li>
-<li><span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7A2.5 2.5 0 1 1 19.5 12H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg></span><b>Pick your window</b><span>Wind, rain, lightning, daylight and fire danger for the spot, and the hours when the crosswind on your lane is low.</span></li>
+<li><span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7A2.5 2.5 0 1 1 19.5 12H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg></span><b>Pick your window</b><span>Hour-by-hour wind for the spot, the sun's position, and the hours when the crosswind on your lane is low.</span></li>
 </ul>
 <div class="alerts" aria-label="Example Pro alerts">
 <div class="alert"><svg aria-hidden="true"><use href="#logo"/></svg><div class="t"><span>Shootable</span><span>7:42 am</span></div><b>Fire order near a saved spot</b><span>An area restriction now covers "Ridge above the creek". It answers Prohibited until the order ends.</span></div>
@@ -678,8 +691,8 @@ footer{background:var(--bark);color:var(--soft)}
 </div>
 </div>
 <div class="buy">
-<div class="plan free-plan"><em>Free, always</em><b>CA$0</b><ul><li>Every answer, every rule layer</li><li>Map shading for your firearm</li><li>Sources and dates on every answer</li><li>One saved spot</li></ul></div>
-<div class="plan best"><i class="deal">Best value · save 58%</i><em>Pro yearly</em><b>CA$24.99<small> a year</small></b><span>About CA$2.08 a month, billed yearly. New subscribers get an introductory price, shown in the app.</span><a class="btn primary" href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app" data-get data-ask>Get it on Google Play</a></div>
+<div class="plan free-plan"><em>Free, always</em><b>CA$0</b><ul><li>Every answer, for every spot, with its source</li><li>Map shading for your firearm</li><li>Where can I go? The 3 nearest forest road stretches with No prohibition found</li><li>Emergency card with your coordinates</li><li>3 lane finder checks</li><li>One saved spot</li></ul></div>
+<div class="plan best"><i class="deal">Best value · save 58%</i><em>Pro yearly</em><b>CA$24.99<small> a year</small></b><span>About CA$2.08 a month, billed yearly. New subscribers get an introductory price, shown in the app.</span><a class="btn primary" href="#join" data-get data-ask>Get the app</a></div>
 <div class="plan"><em>Pro monthly</em><b>CA$4.99<small> a month</small></b><span>For one trip or a fire season. Cancel anytime.</span></div>
 </div>
 <p class="free">Subscriptions are billed through Google Play or the App Store and renew until you cancel.</p>
@@ -695,7 +708,7 @@ footer{background:var(--bark);color:var(--soft)}
 <p class="more" style="margin-top:14px">The details, including the few things that do leave your phone: <a href="privacy/">privacy policy</a>.</p>
 </div>
 <ul>
-<li><b>Checks run on your phone</b>The rules are downloaded to the app, so the spot you check isn't sent anywhere to get an answer. With signal, only the map tiles load from a map server.</li>
+<li><b>Checks run on your phone</b>The rules are downloaded to the app, so the spot you check isn't sent anywhere to get an answer. Rules and map tiles download when you have signal. The wind window sends your spot rounded to about 2 km, only when you open it.</li>
 <li><b>Saved spots stay on your phone</b>They aren't uploaded, pooled with other people's or used to rank anything.</li>
 <li><b>No coordinates in analytics</b>We count how the app is used, never where.</li>
 </ul>
@@ -706,14 +719,14 @@ footer{background:var(--bark);color:var(--soft)}
 <div class="wrap priv">
 <div class="head" style="margin:0">
 <span class="eyebrow">Questions</span>
-<h2>Shootable in short</h2>
+<h2>Before you head out</h2>
 <p class="more" style="margin-top:14px">More answers on the <a href="faq/">FAQ</a> page.</p>
 </div>
 <ul>
-<li><h3>What is Shootable?</h3><p>Shootable is an app for PAL holders. You tap a spot on the map, pick your firearm, and it tells you whether a rule it checks bans shooting there today.</p></li>
-<li><h3>Where does Shootable work?</h3><p>It covers BC and Alberta. The map shows the area it covers.</p></li>
-<li><h3>Does Shootable show which rule applies?</h3><p>Yes. If a rule it checks bans shooting at the spot, the app names that rule and shades the map around you.</p></li>
-<li><h3>Do I still need to check official sources?</h3><p>Shootable only knows the rules it checks. The app shows which rules those are, so confirm anything else with the land manager or the official source.</p></li>
+<li><h3>Can I use this on private land?</h3><p>Only with permission. Shootable checks the rules, not whether the owner agrees, so No prohibition found on private land still needs the owner's or occupant's consent.</p></li>
+<li><h3>Why does it say Not confirmed?</h3><p>Something at that spot isn't settled: a closed area we haven't mapped exactly, a bylaw we haven't verified, or land where a Nation sets the rules. The answer says which, and who to ask.</p></li>
+<li><h3>Do air guns and bows count?</h3><p>Sometimes. It depends on the regulation or the town's bylaw, so pick the right one in the app. When a bylaw doesn't settle it, the answer says Not confirmed.</p></li>
+<li><h3>Do I still need to check official sources?</h3><p>Yes, for anything Shootable doesn't list. It only knows the rules it checks, and each answer shows which ones those are.</p></li>
 </ul>
 </div>
 </section>
@@ -724,8 +737,10 @@ footer{background:var(--bark);color:var(--soft)}
 <div class="say">
 <h2>Check the spot before you set up</h2>
 <p>Check it from home, and again when you get there. The answer is free. More questions? Read the <a href="faq/">FAQ</a>.</p>
-<p><a class="btn primary" href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app" data-get>Get it on Google Play</a></p>
-<p>On <a href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app">Google Play</a> for Android and the <a href="https://apps.apple.com/app/shootable-crown-land-map/id6842218601?ct=getshootable.app">App Store</a> for iPhone.</p>
+<div class="ctas">
+<a class="btn primary" href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app" data-store="play">Get it on Google Play</a>
+<a class="btn ghost" href="https://apps.apple.com/app/shootable-crown-land-map/id6842218601?ct=getshootable.app" data-store="ios">Download on the App Store</a>
+</div>
 </div>
 </div>
 </section>
@@ -748,17 +763,18 @@ footer{background:var(--bark);color:var(--soft)}
 </div>
 </footer>
 
-<div class="stick" id="stick" aria-hidden="true"><a class="btn primary" href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app" data-get tabindex="-1">Get it on Google Play</a></div>
+<div class="stick" id="stick" aria-hidden="true"><a class="btn primary" href="#join" data-get tabindex="-1">Get the app</a></div>
 
 <script>
-// Store buttons ([data-get]) go to Google Play; on an iPhone or iPad they go to the App Store instead. The lines beside
-// them name both stores, for computers and for a wrong guess.
-if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) {
-  document.querySelectorAll('[data-get]').forEach(a => {
-    a.href = 'https://apps.apple.com/app/shootable-crown-land-map/id6842218601?ct=getshootable.app';
-    if (a.textContent !== 'Get the app') a.textContent = 'Get it on the App Store';
-  });
-}
+// Store buttons. The opening and the close show both stores ([data-store]); a phone keeps only its own. The other buttons
+// ([data-get]) go to the close on a computer, where both stores are, and straight to the phone's own store on a phone.
+(() => {
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const mine = ios ? 'ios' : /Android/.test(navigator.userAgent) ? 'play' : null; if (!mine) return;
+  const { href, textContent } = document.querySelector(`[data-store="${mine}"]`);
+  document.querySelectorAll('[data-store]').forEach(a => { if (a.dataset.store !== mine) a.remove(); else a.className = 'btn primary'; });
+  document.querySelectorAll('[data-get]').forEach(a => { a.href = href; if (!a.classList.contains('sm')) a.textContent = textContent; });
+})();
 // Hero example: four spots, two firearms. Each case matches what the BC pack answers (see the comments on the map and
 // safety sections); the card is labelled Example and the caption says real answers depend on the spot.
 (() => {
