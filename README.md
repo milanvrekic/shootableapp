@@ -11,8 +11,10 @@ Prohibited and amber only Not confirmed, as in the app; hazards in the diagrams 
 - `img/app-*.webp`: real screens from the app (see below). `img/contours.svg`: BC TRIM contours (40 m), built with
   `pipeline/bc/draft_lib.py`. `img/map-merritt.svg`: the old hero's map, no longer used on the page.
 - `fonts/`: copied from Huntable (OFL).
-- Early access is one Netlify form named `early-access`, shown in the closing section; every "Get early access" button
-  moves that same form into a dialog and back. There's no Netlify site for Shootable yet.
+- Store buttons carry `data-get` and link to Google Play (live Dec 21, 2026) with `referrer=utm_source=getshootable.app`.
+  On an iPhone or iPad the script turns them into the iPhone sign-up, until there's an App Store listing.
+- iPhone early access is one Netlify form named `early-access`, shown in the closing section; `data-early` links move that
+  same form into a dialog and back. `/#early-access` opens it directly.
 - Never write "legal" in page copy (CLAUDE.md). Invented examples (downrange, lanes, alerts) are labelled as such and
   name no real places.
 - `check/index.html`: the page a shared answer's link opens (`/check/#lat,lon,firearm`). It reads the spot from the

@@ -298,6 +298,7 @@ section{scroll-margin-top:12px}
 /* the close: the sign-up form itself, on the page */
 .final{position:relative;color:#fff;background:var(--bark);overflow:hidden}
 .final .topo{opacity:.6}
+.final .say .btn.primary{color:var(--bark)}
 .final::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(20,18,15,.96) 0%,rgba(20,18,15,.7) 60%,rgba(20,18,15,.35) 100%)}
 .final .wrap{position:relative;z-index:2;padding-top:112px;padding-bottom:96px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:56px;align-items:start}
 .final h2{font-size:clamp(48px,6.4vw,84px);line-height:.9}
@@ -315,7 +316,7 @@ footer{background:var(--bark);color:var(--soft)}
 .sibs{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
 .sibs a{color:var(--soft);font-weight:600;text-decoration:none}.sibs a:hover{color:var(--brand)}
 
-/* early access: one form, shown in the closing section and moved into the dialog when a button opens it */
+/* iPhone early access: one form, shown in the closing section and moved into the dialog when a button opens it */
 dialog.ea{border:0;padding:0;border-radius:22px;width:min(480px,calc(100% - 32px));max-height:calc(100% - 32px);background:var(--field);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.5)}
 dialog.ea::backdrop{background:rgba(20,18,15,.72)}
 .ea-form,.ea-done{display:flex;flex-direction:column;gap:16px;padding:26px 24px 24px}
@@ -410,7 +411,7 @@ dialog.ea::backdrop{background:rgba(20,18,15,.72)}
 <div class="wrap">
 <div class="nav">
 <a class="mark" href="#top" aria-label="Shootable, back to top"><svg aria-hidden="true"><use href="#logo"/></svg>Shootable</a>
-<nav class="links" aria-label="Main"><a href="#answers">How it answers</a><a href="#map">The map</a><a href="#checks">What it checks</a><a href="#safety">Safety</a><a href="#pro">Pro</a><a href="faq/">Questions</a><a class="btn primary sm" href="#early-access" data-early>Get early access</a></nav>
+<nav class="links" aria-label="Main"><a href="#answers">How it answers</a><a href="#map">The map</a><a href="#checks">What it checks</a><a href="#safety">Safety</a><a href="#pro">Pro</a><a href="faq/">Questions</a><a class="btn primary sm" href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app" data-get>Get the app</a></nav>
 <details class="menu"><summary><span class="when-closed">Menu</span><span class="when-open">Close</span></summary><nav aria-label="Sections"><a href="#answers">How it answers</a><a href="#map">The map</a><a href="#checks">What it checks</a><a href="#safety">Safety</a><a href="#downrange">Downrange</a><a href="#lanes">Lanes</a><a href="#pro">Pro</a><a href="faq/">Questions</a></nav></details>
 </div>
 </div>
@@ -426,10 +427,10 @@ dialog.ea::backdrop{background:rgba(20,18,15,.72)}
 <p class="cap">Tap a spot and a firearm. These are example answers: yours depends on your exact spot, firearm and date.</p>
 </div>
 <div class="ctas">
-<a class="btn primary" href="#early-access" data-early>Get early access</a>
+<a class="btn primary" href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app" data-get>Get it on Google Play</a>
 <a class="btn ghost" href="#answers">See how it answers</a>
 </div>
-<p class="fine">Android first, then iPhone. BC and Alberta, Ontario next. Checking a spot is always free; <a href="#pro" style="color:inherit">Pro</a> adds offline maps, downrange checks and alerts.</p>
+<p class="fine">On Google Play now. iPhone is next: <a href="#early-access" data-early style="color:inherit">get an email when it's ready</a>. BC and Alberta, Ontario next. Checking a spot is always free; <a href="#pro" style="color:inherit">Pro</a> adds offline maps, downrange checks and alerts.</p>
 </div>
 </div>
 </header>
@@ -457,7 +458,7 @@ dialog.ea::backdrop{background:rgba(20,18,15,.72)}
 <div class="state s-unsure"><h3>Not confirmed</h3><p>Something here can't be settled from the data yet: a boundary that isn't checked yet, or a bylaw that isn't verified yet. Shootable won't guess.</p><p class="eg">Says exactly what's missing, and who to ask.</p></div>
 </div>
 <p class="note"><strong>No prohibition found isn't a permit.</strong> When a source changes and hasn't been checked again, the answer drops to Not confirmed until it is.</p>
-<div class="cta-row"><a class="btn dark" href="#early-access" data-early data-ask>Get early access (free)</a><p>Android first, then iPhone. We'll email you once when it's ready.</p></div>
+<div class="cta-row"><a class="btn dark" href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app" data-get data-ask>Get it on Google Play</a><p>Free on Android. On iPhone? <a href="#early-access" data-early>We'll email you once when it's ready</a>.</p></div>
 </div>
 </section>
 
@@ -703,10 +704,10 @@ dialog.ea::backdrop{background:rgba(20,18,15,.72)}
 </div>
 <div class="buy">
 <div class="plan free-plan"><em>Free, always</em><b>CA$0</b><ul><li>Every answer, every rule layer</li><li>Map shading for your firearm</li><li>Sources and dates on every answer</li><li>One saved spot</li></ul></div>
-<div class="plan best"><i class="deal">Best value · save 49%</i><em>Pro yearly</em><b>CA$29.99<small> a year</small></b><span>About CA$2.50 a month, billed yearly. New subscribers get an introductory price, shown in the app.</span><a class="btn primary" href="#early-access" data-early data-ask>Get Pro at launch</a></div>
+<div class="plan best"><i class="deal">Best value · save 49%</i><em>Pro yearly</em><b>CA$29.99<small> a year</small></b><span>About CA$2.50 a month, billed yearly. New subscribers get an introductory price, shown in the app.</span><a class="btn primary" href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app" data-get data-ask>Get it on Google Play</a></div>
 <div class="plan"><em>Pro monthly</em><b>CA$4.99<small> a month</small></b><span>For one trip or a fire season. Cancel anytime.</span></div>
 </div>
-<p class="free">We'll email you once when it's on your phone. Subscriptions are billed through Google Play or the App Store and renew until you cancel.</p>
+<p class="free">Subscriptions are billed through Google Play and renew until you cancel.</p>
 </div>
 </section>
 
@@ -748,25 +749,23 @@ dialog.ea::backdrop{background:rgba(20,18,15,.72)}
 <div class="say">
 <h2>Check the spot before you set up</h2>
 <p>Check it from home, and again when you get there. The answer is free. More questions? Read the <a href="faq/">FAQ</a>.</p>
+<p><a class="btn primary" href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app" data-get>Get it on Google Play</a></p>
 </div>
 <div class="slot" id="eaHome">
 <form class="ea-form" name="early-access" method="POST" data-netlify="true" netlify-honeypot="company" id="eaForm">
 <input type="hidden" name="form-name" value="early-access">
-<div class="ea-top"><h3 id="eaTitle">Get Shootable early</h3><button class="ea-x" type="button" data-close aria-label="Close"><svg width="20" height="20" aria-hidden="true"><use href="#x"/></svg></button></div>
-<p>We'll email you once when Shootable is ready on your phone, and invite early sign-ups to test it before launch.</p>
+<div class="ea-top"><h3 id="eaTitle">Shootable for iPhone</h3><button class="ea-x" type="button" data-close aria-label="Close"><svg width="20" height="20" aria-hidden="true"><use href="#x"/></svg></button></div>
+<p>We'll email you once when Shootable is ready on iPhone, and invite early sign-ups to test it before launch. On Android, it's on Google Play now.</p>
 <label>Email<input type="email" name="email" required autocomplete="email" inputmode="email" placeholder="you@example.com"></label>
-<fieldset><legend>Your phone</legend><div class="opts">
-<label class="opt"><input type="radio" name="phone" value="Android" checked><span>Android</span></label>
-<label class="opt"><input type="radio" name="phone" value="iPhone"><span>iPhone</span></label>
-</div></fieldset>
+<input type="hidden" name="phone" value="iPhone">
 <p class="hp" aria-hidden="true"><label>Company<input name="company" tabindex="-1" autocomplete="off"></label></p>
 <p class="ea-err" id="eaErr" role="alert" hidden></p>
-<button class="btn dark" type="submit" id="eaGo">Get early access</button>
+<button class="btn dark" type="submit" id="eaGo">Email me when it's ready</button>
 <p class="ea-fine">Only launch news, never shared or sold. Unsubscribe from any email, or ask us to delete your address. <a href="privacy/">Privacy policy</a>.</p>
 </form>
 <div class="ea-done" id="eaDone" hidden tabindex="-1">
 <div class="ea-top"><h3>You're on the list</h3><button class="ea-x" type="button" data-close aria-label="Close"><svg width="20" height="20" aria-hidden="true"><use href="#x"/></svg></button></div>
-<p>Thanks. We'll email you when Shootable is ready on <b id="eaPhone">Android</b>.</p>
+<p>Thanks. We'll email you when Shootable is ready on iPhone.</p>
 </div>
 </div>
 </div>
@@ -790,11 +789,16 @@ dialog.ea::backdrop{background:rgba(20,18,15,.72)}
 </div>
 </footer>
 
-<div class="stick" id="stick" aria-hidden="true"><a class="btn primary" href="#early-access" data-early tabindex="-1">Get early access</a></div>
+<div class="stick" id="stick" aria-hidden="true"><a class="btn primary" href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app" data-get tabindex="-1">Get it on Google Play</a></div>
 <dialog class="ea" id="early-access" aria-labelledby="eaTitle"></dialog>
 
 <script>
-// Early access: one Netlify form (no backend of our own yet), shown in the closing section. Buttons elsewhere move the
+// Store buttons ([data-get]) go to Google Play. On an iPhone or iPad, where there's no app yet, they open the iPhone
+// sign-up instead. When the App Store listing is live, link it here and drop the form.
+if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) {
+  document.querySelectorAll('[data-get]').forEach(a => { a.href = '#early-access'; a.dataset.early = ''; a.textContent = 'Get iPhone early access'; });
+}
+// iPhone early access: one Netlify form (no backend of our own yet), shown in the closing section. Buttons elsewhere move the
 // same form into a dialog and back, so Netlify sees one form and the page never has two to keep in step.
 (() => {
   const d = document.getElementById('early-access'), home = document.getElementById('eaHome');
@@ -818,12 +822,11 @@ dialog.ea::backdrop{background:rgba(20,18,15,.72)}
     try {
       const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(f)).toString() });
       if (!r.ok) throw new Error(r.status);
-      document.getElementById('eaPhone').textContent = f.phone.value;
       f.hidden = true; done.hidden = false; done.focus(); f.reset();
     } catch {
       err.textContent = "That didn't go through. Check your connection and try again, or email hello@10tenStudio.com.";
       err.hidden = false;
-    } finally { go.disabled = false; go.textContent = 'Get early access'; }
+    } finally { go.disabled = false; go.textContent = "Email me when it's ready"; }
   });
   if (location.hash === '#early-access') document.querySelector('[data-early]').click();
 })();
