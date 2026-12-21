@@ -295,17 +295,16 @@ section{scroll-margin-top:12px}
 .priv li h3{font-family:inherit;font-weight:600;text-transform:none;letter-spacing:0;font-size:18px}
 .priv li h3+p{margin:0}
 
-/* the close: the sign-up form itself, on the page */
+/* the close: the store buttons */
 .final{position:relative;color:#fff;background:var(--bark);overflow:hidden}
 .final .topo{opacity:.6}
 .final .say .btn.primary{color:var(--bark)}
 .final::before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(20,18,15,.96) 0%,rgba(20,18,15,.7) 60%,rgba(20,18,15,.35) 100%)}
-.final .wrap{position:relative;z-index:2;padding-top:112px;padding-bottom:96px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:56px;align-items:start}
+.final .wrap{position:relative;z-index:2;padding-top:112px;padding-bottom:96px;display:grid;gap:56px}
 .final h2{font-size:clamp(48px,6.4vw,84px);line-height:.9}
 .final .say{display:flex;flex-direction:column;gap:20px;padding-top:24px}
 .final .say p{color:var(--soft);font-size:20px;max-width:560px}
 .final .say a{color:#fff}
-.slot{background:var(--field);color:var(--ink);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
 
 footer{background:var(--bark);color:var(--soft)}
 .foot{display:flex;gap:12px 24px;flex-wrap:wrap;align-items:center;padding-top:36px;padding-bottom:18px;font-size:15px}
@@ -316,29 +315,6 @@ footer{background:var(--bark);color:var(--soft)}
 .sibs{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}
 .sibs a{color:var(--soft);font-weight:600;text-decoration:none}.sibs a:hover{color:var(--brand)}
 
-/* iPhone early access: one form, shown in the closing section and moved into the dialog when a button opens it */
-dialog.ea{border:0;padding:0;border-radius:22px;width:min(480px,calc(100% - 32px));max-height:calc(100% - 32px);background:var(--field);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.5)}
-dialog.ea::backdrop{background:rgba(20,18,15,.72)}
-.ea-form,.ea-done{display:flex;flex-direction:column;gap:16px;padding:26px 24px 24px}
-.ea-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.ea-top h2,.ea-top h3{font-size:40px;line-height:.92}
-.ea-x{flex:none;width:44px;height:44px;border-radius:999px;border:0;background:#E3E1DA;color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.slot .ea-x{display:none}
-.ea-form label{font-weight:600;font-size:15px;display:flex;flex-direction:column;gap:6px}
-.ea-form input[type=email]{font:inherit;font-size:18px;min-height:54px;border-radius:12px;border:2px solid var(--ink);padding:0 14px;background:#fff;color:var(--ink);width:100%}
-.ea-form fieldset{border:0;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
-.ea-form legend{font-weight:600;font-size:15px;padding:0;margin-bottom:8px}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.opt{position:relative}
-.opt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
-.opt span{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;border:2px solid #CFCCC3;font-weight:600;font-size:16px;background:#fff}
-.opt input:checked+span{border-color:var(--brand-ink);background:#E3F1EA;box-shadow:inset 0 0 0 1px var(--brand-ink)}
-.opt input:focus-visible+span{outline:3px solid var(--brand-ink);outline-offset:2px}
-.ea-form .btn,.ea-done .btn{width:100%}
-.ea-fine{font-size:14px;color:var(--muted);line-height:1.45}
-.ea-err{margin:0;padding:10px 12px;border-radius:10px;background:#FBE4E1;font-weight:600;font-size:15px}
-.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.ea-done p{font-size:17px}
 [hidden]{display:none!important}
 
 @media (max-width:1060px){
@@ -402,7 +378,6 @@ dialog.ea::backdrop{background:rgba(20,18,15,.72)}
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="logo" viewBox="0 0 108 108"><rect width="108" height="108" rx="24" fill="#8E1B2E"/><g transform="translate(54 54) scale(1.3) translate(-54 -54)" fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M35,78 V30 H73 L64.5,43.5 L73,57 H35" stroke-width="4.2"/><path d="M43.5,43.5 L48.1,48.1 L56.5,38.9" stroke-width="4.8"/></g></symbol>
-<symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
 <pattern id="cross" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="rgba(138,133,123,.12)"/><path d="M0 5h10" stroke="#8A857B" stroke-width="1.4"/></pattern>
 </defs></svg>
 
@@ -430,7 +405,7 @@ dialog.ea::backdrop{background:rgba(20,18,15,.72)}
 <a class="btn primary" href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app" data-get>Get it on Google Play</a>
 <a class="btn ghost" href="#answers">See how it answers</a>
 </div>
-<p class="fine">On Google Play now. iPhone is next: <a href="#early-access" data-early style="color:inherit">get an email when it's ready</a>. BC and Alberta, Ontario next. Checking a spot is always free; <a href="#pro" style="color:inherit">Pro</a> adds offline maps, downrange checks and alerts.</p>
+<p class="fine">Free on <a href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app" style="color:inherit">Google Play</a> and the <a href="https://apps.apple.com/app/shootable-crown-land-map/id6842218601?ct=getshootable.app" style="color:inherit">App Store</a>. BC and Alberta, Ontario next. Checking a spot is always free; <a href="#pro" style="color:inherit">Pro</a> adds offline maps, downrange checks and alerts.</p>
 </div>
 </div>
 </header>
@@ -458,7 +433,7 @@ dialog.ea::backdrop{background:rgba(20,18,15,.72)}
 <div class="state s-unsure"><h3>Not confirmed</h3><p>Something here can't be settled from the data yet: a boundary that isn't checked yet, or a bylaw that isn't verified yet. Shootable won't guess.</p><p class="eg">Says exactly what's missing, and who to ask.</p></div>
 </div>
 <p class="note"><strong>No prohibition found isn't a permit.</strong> When a source changes and hasn't been checked again, the answer drops to Not confirmed until it is.</p>
-<div class="cta-row"><a class="btn dark" href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app" data-get data-ask>Get it on Google Play</a><p>Free on Android. On iPhone? <a href="#early-access" data-early>We'll email you once when it's ready</a>.</p></div>
+<div class="cta-row"><a class="btn dark" href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app" data-get data-ask>Get it on Google Play</a><p>Free on Android and on <a href="https://apps.apple.com/app/shootable-crown-land-map/id6842218601?ct=getshootable.app">iPhone</a>.</p></div>
 </div>
 </section>
 
@@ -704,10 +679,10 @@ dialog.ea::backdrop{background:rgba(20,18,15,.72)}
 </div>
 <div class="buy">
 <div class="plan free-plan"><em>Free, always</em><b>CA$0</b><ul><li>Every answer, every rule layer</li><li>Map shading for your firearm</li><li>Sources and dates on every answer</li><li>One saved spot</li></ul></div>
-<div class="plan best"><i class="deal">Best value · save 49%</i><em>Pro yearly</em><b>CA$29.99<small> a year</small></b><span>About CA$2.50 a month, billed yearly. New subscribers get an introductory price, shown in the app.</span><a class="btn primary" href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app" data-get data-ask>Get it on Google Play</a></div>
+<div class="plan best"><i class="deal">Best value · save 58%</i><em>Pro yearly</em><b>CA$24.99<small> a year</small></b><span>About CA$2.08 a month, billed yearly. New subscribers get an introductory price, shown in the app.</span><a class="btn primary" href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app" data-get data-ask>Get it on Google Play</a></div>
 <div class="plan"><em>Pro monthly</em><b>CA$4.99<small> a month</small></b><span>For one trip or a fire season. Cancel anytime.</span></div>
 </div>
-<p class="free">Subscriptions are billed through Google Play and renew until you cancel.</p>
+<p class="free">Subscriptions are billed through Google Play or the App Store and renew until you cancel.</p>
 </div>
 </section>
 
@@ -750,23 +725,7 @@ dialog.ea::backdrop{background:rgba(20,18,15,.72)}
 <h2>Check the spot before you set up</h2>
 <p>Check it from home, and again when you get there. The answer is free. More questions? Read the <a href="faq/">FAQ</a>.</p>
 <p><a class="btn primary" href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app" data-get>Get it on Google Play</a></p>
-</div>
-<div class="slot" id="eaHome">
-<form class="ea-form" name="early-access" method="POST" data-netlify="true" netlify-honeypot="company" id="eaForm">
-<input type="hidden" name="form-name" value="early-access">
-<div class="ea-top"><h3 id="eaTitle">Shootable for iPhone</h3><button class="ea-x" type="button" data-close aria-label="Close"><svg width="20" height="20" aria-hidden="true"><use href="#x"/></svg></button></div>
-<p>We'll email you once when Shootable is ready on iPhone, and invite early sign-ups to test it before launch. On Android, it's on Google Play now.</p>
-<label>Email<input type="email" name="email" required autocomplete="email" inputmode="email" placeholder="you@example.com"></label>
-<input type="hidden" name="phone" value="iPhone">
-<p class="hp" aria-hidden="true"><label>Company<input name="company" tabindex="-1" autocomplete="off"></label></p>
-<p class="ea-err" id="eaErr" role="alert" hidden></p>
-<button class="btn dark" type="submit" id="eaGo">Email me when it's ready</button>
-<p class="ea-fine">Only launch news, never shared or sold. Unsubscribe from any email, or ask us to delete your address. <a href="privacy/">Privacy policy</a>.</p>
-</form>
-<div class="ea-done" id="eaDone" hidden tabindex="-1">
-<div class="ea-top"><h3>You're on the list</h3><button class="ea-x" type="button" data-close aria-label="Close"><svg width="20" height="20" aria-hidden="true"><use href="#x"/></svg></button></div>
-<p>Thanks. We'll email you when Shootable is ready on iPhone.</p>
-</div>
+<p>On <a href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app">Google Play</a> for Android and the <a href="https://apps.apple.com/app/shootable-crown-land-map/id6842218601?ct=getshootable.app">App Store</a> for iPhone.</p>
 </div>
 </div>
 </section>
@@ -790,46 +749,16 @@ dialog.ea::backdrop{background:rgba(20,18,15,.72)}
 </footer>
 
 <div class="stick" id="stick" aria-hidden="true"><a class="btn primary" href="https://play.google.com/store/apps/details?id=app.getshootable&amp;referrer=utm_source%3Dgetshootable.app" data-get tabindex="-1">Get it on Google Play</a></div>
-<dialog class="ea" id="early-access" aria-labelledby="eaTitle"></dialog>
 
 <script>
-// Store buttons ([data-get]) go to Google Play. On an iPhone or iPad, where there's no app yet, they open the iPhone
-// sign-up instead. When the App Store listing is live, link it here and drop the form.
+// Store buttons ([data-get]) go to Google Play; on an iPhone or iPad they go to the App Store instead. The lines beside
+// them name both stores, for computers and for a wrong guess.
 if (/iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) {
-  document.querySelectorAll('[data-get]').forEach(a => { a.href = '#early-access'; a.dataset.early = ''; a.textContent = 'Get iPhone early access'; });
-}
-// iPhone early access: one Netlify form (no backend of our own yet), shown in the closing section. Buttons elsewhere move the
-// same form into a dialog and back, so Netlify sees one form and the page never has two to keep in step.
-(() => {
-  const d = document.getElementById('early-access'), home = document.getElementById('eaHome');
-  const f = document.getElementById('eaForm'), done = document.getElementById('eaDone'), err = document.getElementById('eaErr'), go = document.getElementById('eaGo');
-  const reset = () => { f.hidden = false; done.hidden = true; err.hidden = true; };
-  if (d && d.showModal) {
-    document.querySelectorAll('[data-early]').forEach(a => a.addEventListener('click', (e) => {
-      e.preventDefault(); reset(); d.append(f, done); d.showModal(); setTimeout(() => f.email.focus(), 30);
-    }));
-    d.addEventListener('close', () => { home.append(f, done); });
-    d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
-    document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => d.close()));
-  } else { // no <dialog>: the buttons just scroll to the form
-    document.querySelectorAll('[data-early]').forEach(a => { a.href = '#join'; });
-  }
-  f.addEventListener('submit', async (e) => {
-    e.preventDefault(); err.hidden = true;
-    f.email.value = f.email.value.trim();
-    if (!f.reportValidity()) return;
-    go.disabled = true; go.textContent = 'Joining…';
-    try {
-      const r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(f)).toString() });
-      if (!r.ok) throw new Error(r.status);
-      f.hidden = true; done.hidden = false; done.focus(); f.reset();
-    } catch {
-      err.textContent = "That didn't go through. Check your connection and try again, or email hello@10tenStudio.com.";
-      err.hidden = false;
-    } finally { go.disabled = false; go.textContent = "Email me when it's ready"; }
+  document.querySelectorAll('[data-get]').forEach(a => {
+    a.href = 'https://apps.apple.com/app/shootable-crown-land-map/id6842218601?ct=getshootable.app';
+    if (a.textContent !== 'Get the app') a.textContent = 'Get it on the App Store';
   });
-  if (location.hash === '#early-access') document.querySelector('[data-early]').click();
-})();
+}
 // Hero example: four spots, two firearms. Each case matches what the BC pack answers (see the comments on the map and
 // safety sections); the card is labelled Example and the caption says real answers depend on the spot.
 (() => {
