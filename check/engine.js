@@ -399,19 +399,38 @@
   //     spot decides, as in the sibling apps' land answers)
   const WITHIN = new WeakMap(); // the jurisdiction an outside-the-zones rule is limited to, as one remembered `where`
   const EMPTY = [], MISS = Object.freeze({ ok: false }), HIT = Object.freeze({ ok: true }); // shared answers: hit() runs for every rule at every point
+  // Of a ranked layer's features that hold the point, the one with the lowest rank (null: none). skip: classes to pass over.
+  function firstAt(fs, x, y, skip) {
+    const cand = candidates(fs, x, y, x, y); let best = null;
+    for (let k = 0, n = cand ? cand.length : fs.length; k < n; k++) {
+      const f = fs[cand ? cand[k] : k];
+      if (!f.closed || (best && !((f.rank || 0) < (best.rank || 0))) || !inBox(f.bb, x, y, 0) || (skip && skip.includes(f.class))) continue;
+      if (inRings(f.parts, x, y)) best = f;
+    }
+    return best;
+  }
+  // Whose land a point is on, as the province's records class it (registry `whose_land`; field.js landAt puts the words
+  // to it). From a ranked pack layer: [its class]. From the downrange tiles' parcels: every owner type whose parcel holds
+  // the point. [] where the records are here and none covers the point; undefined where they aren't loaded. It says
+  // nothing about the rules: no answer reads it.
+  function landClasses(pk, spec, x, y) {
+    const L = spec && pk.layers.get(spec.layer); if (!L || !L.features) return undefined;
+    if (spec.from === 'pack') { const f = firstAt(L.features, x, y, spec.skip); return f ? [f.class] : []; }
+    if (![...pk.regions.values()].some(t => inBox(t.bbox, x, y, 0))) return undefined;
+    const fs = L.features, cand = candidates(fs, x, y, x, y), out = [];
+    for (let k = 0, n = cand ? cand.length : fs.length; k < n; k++) {
+      const f = fs[cand ? cand[k] : k];
+      if (f.closed && inBox(f.bb, x, y, 0) && inRings(f.parts, x, y) && !out.includes(f.name || '')) out.push(f.name || '');
+    }
+    return out;
+  }
   function hit(pk, where, x, y) {
     if (where.everywhere) return HIT;
     const L = pk.layers.get(where.layer);
     if (!L) return { missing: where.layer };
     if (!L.features) return { unloaded: where.layer };
     if (where.first !== undefined) {
-      const fs = L.features, cand = candidates(fs, x, y, x, y);
-      let best = null;
-      for (let k = 0, n = cand ? cand.length : fs.length; k < n; k++) {
-        const f = fs[cand ? cand[k] : k];
-        if (!f.closed || (best && !((f.rank || 0) < (best.rank || 0))) || !inBox(f.bb, x, y, 0)) continue;
-        if (inRings(f.parts, x, y)) best = f;
-      }
+      const best = firstAt(L.features, x, y);
       return best && best.class === where.first ? { ok: true, feature: best, d: 0 } : MISS;
     }
     const pad = where.within_m || 0;
@@ -859,6 +878,42 @@
         : 'Part of the arc is outside the downloaded downrange data, so features there aren\'t listed. Mapped features only. Confirm your target and what\'s beyond it.' };
   }
 
+  // The mapped buildings within the danger distance, all round: the nearest and its direction, how many, and the
+  // directions with none. q: { lon, lat, distance_m, arc_deg (20) }. `open`: ranges of true bearings [from, to] (whole
+  // degrees, from > to when it runs through north) such that an arc of arc_deg centred on any of them holds no mapped
+  // building within distance_m, so downrange() there lists none. A building blocks every bearing its outline spans.
+  // It is what's mapped, never that a direction is safe: maps miss buildings, and roads and trails aren't in it.
+  function buildingsAround(D, q) {
+    const prov = provinceAt(D, q.lon, q.lat), pk = prov && D.packs[prov], R = q.distance_m;
+    if (!pk || !(R > 0)) return { ok: false };
+    const [ox, oy] = pk.proj(q.lon, q.lat), half = Math.max(2, Math.min(180, q.arc_deg || 20)) / 2, tiles = [...pk.regions.values()];
+    const near = nearestBuilding(pk, q.lon, q.lat, ox, oy, R), layers = [...pk.layers.values()].filter(L => L.downrange === 'building' && L.features);
+    const ring = [[ox, oy]]; for (let k = 0; k < 32; k++) { const a = k * Math.PI / 16; ring.push([ox + R * Math.sin(a), oy + R * Math.cos(a)], [ox + R / 2 * Math.sin(a), oy + R / 2 * Math.cos(a)]); }
+    const covered = layers.length > 0 && ring.every(([x, y]) => tiles.some(t => inBox(t.bbox, x, y, 0)));
+    const base = { ok: true, distance_m: R, arc_deg: half * 2, covered };
+    if (!covered) return Object.assign(base, { count: null, nearest: null, open: [] });
+    const [nx, ny] = pk.proj(q.lon, q.lat + 0.001), north = Math.atan2(nx - ox, ny - oy) / D2R;
+    const blocked = new Uint8Array(360); let count = 0;
+    for (const L of layers) {
+      const fs = L.features, list = candidates(fs, ox - R, oy - R, ox + R, oy + R);
+      for (let k = 0, n = list ? list.length : fs.length; k < n; k++) {
+        const f = fs[list ? list[k] : k]; if (!inBox(f.bb, ox, oy, R)) continue;
+        const inside = f.closed && inRings(f.parts, ox, oy); if (!inside && distToParts(f.parts, ox, oy, f.closed) > R) continue;
+        count++; if (inside) { blocked.fill(1); continue; }
+        // the outline's span, unwrapped from its first corner (a building not around the shooter spans less than 180°)
+        let g0 = null, lo = 0, hi = 0;
+        for (const p of f.parts) for (const [x, y] of p) { const g = Math.atan2(x - ox, y - oy) / D2R; if (g0 === null) { g0 = g; continue; } let d = g - g0; d -= 360 * Math.round(d / 360); if (d < lo) lo = d; if (d > hi) hi = d; }
+        const a = Math.floor(g0 - north + lo - half), b = Math.ceil(g0 - north + hi + half);
+        if (b - a >= 359) blocked.fill(1); else for (let i = a; i <= b; i++) blocked[((i % 360) + 360) % 360] = 1;
+      }
+    }
+    const open = []; const start = blocked.indexOf(1);
+    if (start < 0) open.push([0, 359]);
+    else for (let i = 1, from = -1; i <= 360; i++) { const d = (start + i) % 360; if (!blocked[d]) { if (from < 0) from = d; } else if (from >= 0) { open.push([from, (d + 359) % 360]); from = -1; } }
+    const n = near.nearest;
+    return Object.assign(base, { count, nearest: n ? { d: n.d, bearing_deg: n.bearing_deg, dir: n.dir } : null, open });
+  }
+
   // The state at one projected point for rules worked out once (applicable): the per-point part of evaluate, for
   // callers that check many points for one firearm and moment (field.js whereToGo). Whole-province checks (data age,
   // live feeds) are not in it: the caller reads those from one evaluate.
@@ -890,6 +945,6 @@
     return 'clear';
   }
 
-  const api = { ENGINE_VERSION, STATE, ruleApplies, applicable, stateAt, _stateFull: (pk, x, y, rules) => stateOf(checkPoint(pk, x, y, rules)), _stateScan: stateScan, prepare, setLive, addRegion, removeRegion, downrange, dangerDistance, evaluate, provinceAt, provincesAt, coverageMask, firearmTags, project: (code, lon, lat) => { const f = projFor(code); if (!f) throw new Error(`Unknown projection ${code}`); return f(lon, lat); }, addPack, removePack, provinces: PROVS, dayOf: ymd, decodeRing, encodeRing, inRings, distToParts, byIds };
+  const api = { ENGINE_VERSION, STATE, ruleApplies, applicable, stateAt, _stateFull: (pk, x, y, rules) => stateOf(checkPoint(pk, x, y, rules)), _stateScan: stateScan, prepare, setLive, addRegion, removeRegion, downrange, buildingsAround, landClasses, dangerDistance, evaluate, provinceAt, provincesAt, coverageMask, firearmTags, project: (code, lon, lat) => { const f = projFor(code); if (!f) throw new Error(`Unknown projection ${code}`); return f(lon, lat); }, addPack, removePack, provinces: PROVS, dayOf: ymd, decodeRing, encodeRing, inRings, distToParts, byIds };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.Shootable = api;
 })(typeof self !== 'undefined' ? self : this);
