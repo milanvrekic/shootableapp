@@ -256,6 +256,17 @@
     D.packs[id] = pk; return true;
   }
   function removePack(D, id) { return delete D.packs[id]; }
+  // One prepared feature: the file's own fields, `closed`, `bb` (its box) and `parts` (its outlines, decoded the first
+  // time something reads them). One class with the getter on its prototype, not a getter made for each feature: a city's
+  // downrange tile holds over 600 000 features, and a getter each doubled what they take of the phone's memory.
+  class Feature {
+    constructor(f) {
+      for (const k in f) if (k !== 'rings' && k !== 'paths') this[k] = f[k];
+      this._flat = f.rings || f.paths || []; this._parts = null; // the deltas stay only until they're decoded
+      this.closed = !!f.rings; this.bb = bboxOfFlat(this._flat);
+    }
+    get parts() { if (!this._parts) { this._parts = this._flat.map(decodeRing); this._flat = null; } return this._parts; }
+  }
   function prepareLayer(L) {
     if (L.xyz) { // spot elevations: flat [x, y, z, ...] in metres, indexed on a 10 km grid
       const grid = new Map(), C = 10000;
@@ -265,14 +276,7 @@
     // A feature's outlines are decoded the first time something reads `parts` (a tap near it, the shading, the
     // downrange fan), not at load: most features are never touched in a session. The bbox comes straight from the
     // delta arrays, so the index and every bbox test work without decoding. Same points, same answers.
-    const features = L.features ? L.features.map(f => {
-      const flat = f.rings || f.paths || [];
-      const o = Object.assign({}, f, { closed: !!f.rings, bb: bboxOfFlat(flat) });
-      if (o.rings) o.rings = undefined; if (o.paths) o.paths = undefined; // the deltas stay only in `flat`, until decoded
-      let parts = null;
-      Object.defineProperty(o, 'parts', { enumerable: true, get() { return parts || (parts = flat.map(decodeRing)); } });
-      return o;
-    }) : null; // null = layer exists but isn't loaded on this phone (e.g. a region not saved offline)
+    const features = L.features ? L.features.map(f => new Feature(f)) : null; // null = layer exists but isn't loaded on this phone (e.g. a region not saved offline)
     const stale = L.stale_extent ? L.stale_extent.map(decodeRing) : null;
     return Object.assign({}, L, { features, staleRings: stale });
   }
@@ -839,7 +843,7 @@
         if (dt < 0) back++; if (tanH * dt - cr < 0) left++; if (tanH * dt + cr < 0) right++; }
       return back === 4 || left === 4 || right === 4;
     };
-    const items = [], used = [];
+    const used = []; let items = [];
     // A segment wholly to one side of the sector's box can't reach the wedge within R. The box above is drawn through
     // sampled arc points, so it is widened by the most the arc can bulge between samples (plus a metre): nothing that
     // could count is passed over, and on a long outline (a closed area of 40 000 points) most segments are.
@@ -867,7 +871,7 @@
     items.sort((a, b) => a.d - b.d);
     // a road or parcel cut at a tile edge appears in both tiles under one id: keep its nearest piece
     const seen = new Set();
-    const kept = items.filter(it => { const k = it.layer + '|' + it.id; if (seen.has(k)) return false; seen.add(k); return true; }); items.length = 0; items.push(...kept);
+    items = items.filter(it => { const k = it.layer + '|' + it.id; if (seen.has(k)) return false; seen.add(k); return true; }); // never items.push(...kept): a city has 100 000+ of them, more than a call can take
     const byRole = {};
     for (const it of items) (byRole[it.role] = byRole[it.role] || { count: 0, nearest_m: it.d }).count++;
     const roles = Object.keys(byRole).sort((a, b) => DR_ORDER.indexOf(a) - DR_ORDER.indexOf(b));
