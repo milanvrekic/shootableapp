@@ -15,6 +15,9 @@ Prohibited and amber only Not confirmed, as in the app; hazards in the diagrams 
   `ct=getshootable.app`); a phone keeps only its own. Every other button (`data-get`) goes to the close on a computer and
   straight to the phone's own store on a phone. The early-access form is gone: both
   stores are live.
+- `index.html` loads two scripts from 10ten Command (command.10tenstudio.com): `embed.js` shows published Shootable status
+  posts in a banner at the top, `siblings.js` the "More from 10ten Studio" strip above the footer. Both show nothing if the
+  dashboard is down. Managed on the dashboard, not here.
 - Never write "legal" in page copy (CLAUDE.md). Invented examples (downrange, lanes, alerts) are labelled as such and
   name no real places.
 - `check/index.html`: the page a shared answer's link opens (`/check/#lat,lon,firearm`). It reads the spot from the
