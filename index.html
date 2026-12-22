@@ -498,7 +498,7 @@ footer{background:var(--bark);color:var(--soft)}
 <p>Each area or bylaw we finish reaches your phone with the next update.</p>
 </div>
 <h3 class="covprov">British Columbia</h3>
-<p class="covnote">From the BC rules of Dec 21, 2026.</p>
+<p class="covnote">From the BC rules of Dec 22, 2026.</p>
 <p class="covsum">Checked: 109 of 161 municipalities, all 159 rural electoral areas, 864 provincial parks, and fire orders every 2 hours in fire season. Still in progress: the closed areas, with 42 of 220 mapped exactly.</p>
 <details class="covmore"><summary>See every BC source</summary>
 <ul class="cov">
@@ -513,7 +513,7 @@ footer{background:var(--bark);color:var(--soft)}
 </ul>
 </details>
 <h3 class="covprov">Alberta</h3>
-<p class="covnote">From the Alberta rules of Dec 20, 2026.</p>
+<p class="covnote">From the Alberta rules of Dec 22, 2026.</p>
 <p class="covsum">Checked: 305 provincial parks, recreation areas and wildland parks, 64 public land recreation areas, and fire orders every 2 hours in fire season. Still in progress: municipal bylaws, with 82 of 346 local governments verified.</p>
 <details class="covmore"><summary>See every Alberta source</summary>
 <ul class="cov">
@@ -612,11 +612,11 @@ footer{background:var(--bark);color:var(--soft)}
 <div class="head">
 <span class="eyebrow"><span class="pro-tag">Pro</span>Lane finder</span>
 <h2>Find a lane, not just a spot</h2>
-<p>Past 300 m the question changes from "can I shoot here?" to "where can I shoot from here?". The lane finder works outward from the spot you're standing on and shows the bearings worth walking. Your first 3 lane checks are free.</p>
+<p>Past 300 m the question changes from "can I shoot here?" to "where can I shoot from here?". A lane is a direction from your spot where you'd see the target and the ground rises behind it. That rising ground is the backstop. The lane finder shows the lanes worth walking. Your first 3 lane checks are free.</p>
 </div>
 <div class="lane-media">
 <div class="lane-map">
-<svg class="dr-svg" viewBox="0 0 640 560" role="img" aria-label="Lane finder: two lanes from the firing point, at 22 degrees out to 600 metres and at 58 degrees out to 520 metres, with targets marked along each, and a third bearing left out because a building sits in its fan.">
+<svg class="dr-svg" viewBox="0 0 640 560" role="img" aria-label="Lane finder: two lanes from the firing point, one north at 22 degrees out to 600 metres and one northeast at 58 degrees out to 520 metres, with targets marked along each, and a third direction left out because a building sits in its danger area.">
 <defs><clipPath id="lnc"><rect width="640" height="560" rx="18"/></clipPath></defs>
 <g clip-path="url(#lnc)">
 <rect width="640" height="560" fill="#22201B"/>
@@ -632,9 +632,9 @@ footer{background:var(--bark);color:var(--soft)}
 <circle cx="581" cy="516" r="20" class="dr-halo"/>
 <rect x="572" y="507" width="18" height="18" rx="3" class="dr-bldg hit"/>
 <circle cx="110" cy="500" r="11" class="dr-you"/><circle cx="110" cy="500" r="4" fill="#14120F"/><text x="126" y="522" class="dr-youl">You</text>
-<g class="dr-tag" transform="translate(209 115)"><rect width="190" height="26" rx="6"/><text x="10" y="17">Lane 1 · 22° · to 600 m</text></g>
-<g class="dr-tag" transform="translate(391 295)"><rect width="190" height="26" rx="6"/><text x="10" y="17">Lane 2 · 58° · to 520 m</text></g>
-<g class="dr-tag hot" transform="translate(402 464)"><rect width="178" height="26" rx="6"/><text x="10" y="17">Left out: building in fan</text></g>
+<g class="dr-tag" transform="translate(209 115)"><rect width="190" height="26" rx="6"/><text x="10" y="17">North (22°) · to 600 m</text></g>
+<g class="dr-tag" transform="translate(391 295)"><rect width="190" height="26" rx="6"/><text x="10" y="17">Northeast (58°) · to 520 m</text></g>
+<g class="dr-tag hot" transform="translate(402 464)"><rect width="196" height="26" rx="6"/><text x="10" y="17">Left out: building downrange</text></g>
 <text x="113" y="308" class="dr-km">300 m</text><text x="113" y="122" class="dr-km">600 m</text>
 </g></svg>
 </div>
@@ -646,12 +646,12 @@ footer{background:var(--bark);color:var(--soft)}
 <circle cx="48" cy="100" r="7" class="dr-you"/><circle cx="520" cy="106" r="5" class="ln-tgt"/>
 <g class="dr-tag" transform="translate(30 22)"><rect width="104" height="26" rx="6"/><text x="10" y="17">Firing point</text></g>
 <g class="dr-tag" transform="translate(396 22)"><rect width="104" height="26" rx="6"/><text x="10" y="17">Target · 600 m</text></g>
-<g class="dr-tag" transform="translate(500 132)"><rect width="128" height="26" rx="6"/><text x="10" y="17">Backstop · steep</text></g></svg>
+<g class="dr-tag" transform="translate(500 132)"><rect width="128" height="26" rx="6"/><text x="10" y="17">High rise behind</text></g></svg>
 <div class="dr-list" aria-label="Example lane card">
-<div class="dr-head"><b>Lane 1 · 22°</b><span>300–600 m · checked Nov 4</span></div>
-<div class="dr-row"><i></i><span>Target 300 m</span><em>+2 m · backstop good</em></div>
-<div class="dr-row"><i></i><span>Target 450 m</span><em>+4 m · backstop good</em></div>
-<div class="dr-row"><i></i><span>Target 600 m</span><em>+6 m · backstop steep</em></div>
+<div class="dr-head"><b>North (22°)</b><span>300–600 m · checked Nov 4</span></div>
+<div class="dr-row"><i></i><span>Target 300 m</span><em>moderate rise behind</em></div>
+<div class="dr-row"><i></i><span>Target 450 m</span><em>moderate rise behind</em></div>
+<div class="dr-row"><i></i><span>Target 600 m</span><em>high rise behind</em></div>
 <div class="dr-row"><i></i><span>Parking</span><em>saved from GPS</em></div>
 </div>
 <p class="illus">Illustration with invented data.</p>
@@ -659,8 +659,8 @@ footer{background:var(--bark);color:var(--soft)}
 </div>
 <ol class="steps steps3">
 <li><b>Pick your distance band.</b>100 to 300 m, 300 to 600 m, out to 1,500 m.</li>
-<li><b>See the lanes.</b>Bearings where the ground-level line of sight reaches a target in your band, the ground rises behind it, and nothing mapped sits in the fan past it. Bearings with a building, park or closed area in the fan are left out.</li>
-<li><b>Keep the lane.</b>A lane card holds the targets, bearings, ground profile and your parking spot, with the date it was checked. It stays on your phone.</li>
+<li><b>See the lanes.</b>Directions with a clear view to a target at your distance, a hillside behind it, and no mapped building, park or closed area in the danger area past it. Mapped roads, trails and property lines there are listed with the lane.</li>
+<li><b>Keep the lane.</b>A lane card holds the targets, directions, ground profile and your parking spot, with the date it was checked. It stays on your phone.</li>
 </ol>
 <p class="limit" style="margin-top:28px">Mapped terrain and features only. Walk the lane, confirm the backstop and what's beyond it.</p>
 </div>
@@ -678,7 +678,7 @@ footer{background:var(--bark);color:var(--soft)}
 <div class="pro-top">
 <ul class="gains">
 <li><span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8.8a15 15 0 0 1 20 0"/><path d="M5 12.5a10 10 0 0 1 14 0"/><path d="M8.5 16a5 5 0 0 1 7 0"/><path d="M12 20h.01"/><path d="m3 3 18 18"/></svg></span><b>Works with no signal</b><span>Save a region at home: every rule layer, the map, the terrain and this season's satellite imagery come with it, so a cutblock or gravel pit looks the way it does now.</span></li>
-<li><span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><b>Know what's downrange</b><span>Buildings, roads, trails and property lines in your line of fire, out to your cartridge's danger distance. For longer shots, the lane finder shows bearings with line of sight, a rising backstop and nothing mapped in the fan. <a href="#downrange">How it works</a></span></li>
+<li><span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><b>Know what's downrange</b><span>Buildings, roads, trails and property lines in your line of fire, out to your cartridge's danger distance. For longer shots, the lane finder shows directions with a clear view, a hillside behind the target and no mapped building, park or closed area in the danger area past it. <a href="#downrange">How it works</a></span></li>
 <li><span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></span><b>Hear when the answer changes</b><span>Fire orders, closed-area amendments and bylaw changes near your saved spots. Save as many as you like; they're re-checked with every update and never leave your phone.</span></li>
 <li><span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20 9 4h6l6 16"/><path d="M12 6v2M12 11v2M12 16v2"/></svg></span><b>Get there on forest roads</b><span>Plan a road or a whole area before you drive out, then follow directions by road name with km boards from the road record and the radio channel from the district's channel map. The channel posted at the road always governs.</span></li>
 <li><span class="ic" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.7 7.7A2.5 2.5 0 1 1 19.5 12H2"/><path d="M9.6 4.6A2 2 0 1 1 11 8H2"/><path d="M12.6 19.4A2 2 0 1 0 14 16H2"/></svg></span><b>Pick your window</b><span>Hour-by-hour wind for the spot, the sun's position, and the hours when the crosswind on your lane is low.</span></li>
