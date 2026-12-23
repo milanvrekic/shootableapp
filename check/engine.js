@@ -328,6 +328,7 @@
   // Drop a downrange tile (the page keeps a few recent ones; the phone's store still has it, so it can come back).
   function removeRegion(D, prov, region) {
     const pk = D.packs[prov]; if (!pk || !pk.regions.delete(region)) return false;
+    pk._roadGraph = null; // Drive here's graph (field.js) holds the roads of every tile it was made from
     applyLive(pk); return true;
   }
   // Swap in a newer live feed (the page fetches fire orders every few hours) without re-preparing the whole pack.
@@ -806,6 +807,7 @@
     if (elev === null) { elev = 1500; elevSrc = 'assumed'; }
     const R = q.cartridge ? dangerDistance(q.cartridge, elev) : q.distance_m, arc = Math.max(2, Math.min(180, q.arc_deg || 20)), half = arc / 2 * D2R;
     if (!(R > 0)) return { ok: false, why: 'Pick a firearm and cartridge first' };
+    if (q.distance_only) return { ok: true, province: prov, lon: q.lon, lat: q.lat, distance_m: R, elevation_m: Math.round(elev), elevation_source: elevSrc }; // how far, before the tiles for it are fetched
     // grid bearing: project a point a short way along the true bearing (Albers and 10-TM north isn't true north)
     const b = (q.bearing_deg || 0) * D2R, step = 0.002;
     const [tx, ty] = pk.proj(q.lon + Math.sin(b) * step / Math.cos(q.lat * D2R), q.lat + Math.cos(b) * step);
